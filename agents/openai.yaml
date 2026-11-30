@@ -1,0 +1,4 @@
+interface:
+  display_name: "前端界面设计"
+  short_description: "设计、美化和评审有 iPhone 质感的移动端与桌面网页：层级、排版、色彩材质、组件与动效"
+  default_prompt: "使用 $frontend-design 提升这个页面的视觉质感：先定设计方向，再打磨层级、排版、色彩、组件和交互反馈，并验证桌面与窄屏、亮色与暗色下的表现。"

@@ -1,0 +1,141 @@
+/* 页面专属布局与预览舞台；颜色、字号、圆角都取自 ../starter/tokens.css */
+
+body { margin: 0; }
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.layout {
+  box-sizing: border-box;
+  max-inline-size: calc(var(--fd-content-max) + 2 * var(--fd-margin));
+  margin-inline: auto;
+  padding-inline: max(var(--fd-margin), env(safe-area-inset-left)) max(var(--fd-margin), env(safe-area-inset-right));
+  padding-block-end: max(var(--fd-space-12), env(safe-area-inset-bottom));
+}
+
+/* 窄屏页面短，锚点目录收起，靠大标题和组标题定位 */
+.sidebar { display: none; }
+
+.save-status {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  margin-block-start: var(--fd-space-3);
+}
+.save-status[data-state="success"]::before {
+  content: "";
+  inline-size: .875rem;
+  block-size: .875rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8.5 3.25 3.25L13 5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8.5 3.25 3.25L13 5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---------- 预览舞台：模拟桌面/锁屏壁纸，玻璃横幅浮在上面 ---------- */
+.stage {
+  --stage-1: #b9d4f1;
+  --stage-2: #f5d5c3;
+  --stage-3: #cfe6dc;
+  --stage-base: #e8edf4;
+  margin: 0;
+  padding: var(--fd-space-8) var(--fd-space-5);
+  border-radius: var(--fd-radius-large);
+  background:
+    radial-gradient(90% 120% at 8% 0%, var(--stage-1) 0%, transparent 60%),
+    radial-gradient(70% 110% at 100% 20%, var(--stage-2) 0%, transparent 62%),
+    radial-gradient(80% 90% at 55% 100%, var(--stage-3) 0%, transparent 65%),
+    var(--stage-base);
+}
+
+[data-fd-theme="dark"] .stage {
+  --stage-1: #1f3a5f;
+  --stage-2: #4a2f45;
+  --stage-3: #173a39;
+  --stage-base: #0d1016;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-fd-theme="auto"] .stage {
+    --stage-1: #1f3a5f;
+    --stage-2: #4a2f45;
+    --stage-3: #173a39;
+    --stage-base: #0d1016;
+  }
+}
+
+.banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--fd-space-3);
+  max-inline-size: 26rem;
+  margin-inline: auto;
+  padding: .875rem var(--fd-space-4) .875rem .875rem;
+  border-radius: var(--fd-radius-large);
+}
+
+.banner__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.375rem;
+  block-size: 2.375rem;
+  border-radius: .5625rem;
+  background: var(--fd-tint);
+  color: var(--fd-on-tint);
+}
+.banner__icon svg { inline-size: 1.375rem; block-size: 1.375rem; }
+
+.banner__body p { margin: 0; }
+.banner__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--fd-space-2);
+  font-size: var(--fd-size-subhead);
+  line-height: 1.35;
+}
+.banner__head strong { font-weight: 600; }
+.banner__time { flex: none; color: var(--fd-text-2); font-size: var(--fd-size-footnote); }
+.banner__text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fd-size-subhead);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.preview-mode { margin-block-start: var(--fd-space-3); }
+
+/* ---------- 桌面：来源列表 + 限宽正文 ---------- */
+@media (min-width: 60rem) {
+  .fd-navbar { display: none; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, var(--fd-content-max));
+    justify-content: center;
+    column-gap: var(--fd-space-12);
+    max-inline-size: none;
+    padding-block-start: var(--fd-space-12);
+  }
+
+  .sidebar { display: block; }
+  .sidebar nav {
+    position: sticky;
+    inset-block-start: var(--fd-space-12);
+    display: grid;
+    gap: .125rem;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .stage { background: var(--stage-base); }
+}

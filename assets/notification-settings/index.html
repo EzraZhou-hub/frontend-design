@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN" data-fd-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>通知偏好</title>
+  <link rel="stylesheet" href="../starter/tokens.css">
+  <link rel="stylesheet" href="../starter/components.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../starter/components.js" defer></script>
+  <script src="settings.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 10a6 6 0 1 1 12 0c0 5.5 2.5 7 2.5 7h-17S6 15.5 6 10Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>
+      </symbol>
+      <symbol id="i-at" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3.5"/><path d="M15.5 8.5v4.25a2.75 2.75 0 0 0 5.5 0V12a9 9 0 1 0-3.6 7.2"/>
+      </symbol>
+      <symbol id="i-person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/>
+      </symbol>
+      <symbol id="i-envelope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="fd-navbar" data-fd-navbar="page-title">
+    <div class="fd-navbar__bar">
+      <p class="fd-navbar__title" aria-hidden="true">通知偏好</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav aria-label="通知偏好目录">
+        <a class="fd-sidebar-link" href="#preview">
+          <span class="fd-tile fd-tile--gray" aria-hidden="true"><svg><use href="#i-eye"/></svg></span>预览内容
+        </a>
+        <a class="fd-sidebar-link" href="#in-app">
+          <span class="fd-tile fd-tile--red" aria-hidden="true"><svg><use href="#i-bell"/></svg></span>站内提醒
+        </a>
+        <a class="fd-sidebar-link" href="#email">
+          <span class="fd-tile fd-tile--indigo" aria-hidden="true"><svg><use href="#i-envelope"/></svg></span>邮件摘要
+        </a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <header class="fd-page-header">
+        <h1 class="fd-large-title" id="page-title">通知偏好</h1>
+        <p class="fd-lede">选择想收到的提醒，以及接收邮件摘要的频率。</p>
+        <p class="fd-status save-status" role="status" id="save-status">更改会自动保存</p>
+      </header>
+
+      <section class="fd-section" id="preview" aria-labelledby="preview-title">
+        <h2 class="fd-section__header" id="preview-title">预览内容</h2>
+        <figure class="stage">
+          <div class="banner fd-glass">
+            <span class="banner__icon" aria-hidden="true"><svg><use href="#i-bell"/></svg></span>
+            <div class="banner__body">
+              <p class="banner__head">
+                <strong id="banner-title">林夏</strong>
+                <span class="banner__time">刚刚</span>
+              </p>
+              <p class="banner__text" id="banner-text">在「季度设计评审」中提及了你：导航的层级可以再收一点，你看看？</p>
+            </div>
+          </div>
+          <figcaption class="visually-hidden">通知横幅预览</figcaption>
+        </figure>
+        <div class="fd-segmented preview-mode" role="radiogroup" aria-labelledby="preview-title">
+          <label><input type="radio" name="preview" value="full" checked><span>完整内容</span></label>
+          <label><input type="radio" name="preview" value="sender"><span>仅发送者</span></label>
+          <label><input type="radio" name="preview" value="hidden"><span>隐藏</span></label>
+        </div>
+        <p class="fd-section__footer">桌面通知和锁屏横幅都按这里的选择显示。</p>
+      </section>
+
+      <section class="fd-section" id="in-app" aria-labelledby="in-app-title">
+        <h2 class="fd-section__header" id="in-app-title">站内提醒</h2>
+        <div class="fd-group">
+          <div class="fd-row">
+            <span class="fd-tile fd-tile--blue" aria-hidden="true"><svg><use href="#i-at"/></svg></span>
+            <div class="fd-row__copy">
+              <label for="mentions">提及和回复</label>
+              <p id="mentions-description">有人提及你或回复你的评论时提醒。</p>
+            </div>
+            <span class="fd-switch fd-row__control">
+              <input id="mentions" type="checkbox" role="switch" aria-describedby="mentions-description" checked>
+              <span class="fd-switch__track" aria-hidden="true"></span>
+            </span>
+          </div>
+          <div class="fd-row">
+            <span class="fd-tile fd-tile--green" aria-hidden="true"><svg><use href="#i-person"/></svg></span>
+            <div class="fd-row__copy">
+              <label for="assigned">指派给我</label>
+              <p id="assigned-description">任务指派给你或截止时间变化时提醒。</p>
+            </div>
+            <span class="fd-switch fd-row__control">
+              <input id="assigned" type="checkbox" role="switch" aria-describedby="assigned-description" checked>
+              <span class="fd-switch__track" aria-hidden="true"></span>
+            </span>
+          </div>
+          <div class="fd-row">
+            <span class="fd-tile fd-tile--orange" aria-hidden="true"><svg><use href="#i-folder"/></svg></span>
+            <div class="fd-row__copy">
+              <label for="updates">项目更新</label>
+              <p id="updates-description">关注的项目有新进展时提醒。</p>
+            </div>
+            <span class="fd-switch fd-row__control">
+              <input id="updates" type="checkbox" role="switch" aria-describedby="updates-description">
+              <span class="fd-switch__track" aria-hidden="true"></span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="fd-section" id="email" aria-labelledby="email-title">
+        <h2 class="fd-section__header" id="email-title">邮件摘要</h2>
+        <div class="fd-group">
+          <div class="fd-row">
+            <span class="fd-tile fd-tile--indigo" aria-hidden="true"><svg><use href="#i-envelope"/></svg></span>
+            <div class="fd-row__copy">
+              <label for="digest">接收摘要</label>
+              <p id="digest-description">把未读提醒汇总成一封邮件。</p>
+            </div>
+            <span class="fd-switch fd-row__control">
+              <input id="digest" type="checkbox" role="switch" aria-describedby="digest-description"
+                     aria-controls="digest-options" data-fd-reveal="digest-options">
+              <span class="fd-switch__track" aria-hidden="true"></span>
+            </span>
+          </div>
+          <div class="fd-reveal" id="digest-options" inert>
+            <div class="fd-reveal__inner">
+              <div class="fd-row">
+                <span class="fd-tile fd-tile--teal" aria-hidden="true"><svg><use href="#i-clock"/></svg></span>
+                <div class="fd-row__copy"><label for="frequency">发送频率</label></div>
+                <span class="fd-select fd-select--plain fd-row__control">
+                  <select id="frequency">
+                    <option value="weekly">每周一次</option>
+                    <option value="daily">每天一次</option>
+                  </select>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="fd-section__footer">摘要只包含未读提醒，可以随时在邮件底部退订。</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
