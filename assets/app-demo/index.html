@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN" data-fd-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="今天">
+  <title>今天 · iOS 风格 Web App 演示</title>
+  <link rel="apple-touch-icon" href="app-icons/apple-touch-icon.png">
+  <link rel="icon" href="app-icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="../starter/tokens.css">
+  <link rel="stylesheet" href="../starter/components.css">
+  <link rel="stylesheet" href="../starter/patterns.css">
+  <link rel="stylesheet" href="../starter/widgets.css">
+  <link rel="stylesheet" href="../starter/ios26.css">
+  <link rel="stylesheet" href="app.css">
+  <script src="../starter/icons.js"></script>
+  <script src="../starter/components.js" defer></script>
+  <script src="../starter/interactions.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="fd-app" data-fd-presenter>
+
+    <!-- ① 今天：小组件 -->
+    <section class="fd-panel is-active" id="panel-today" role="tabpanel" aria-labelledby="tab-today">
+      <div class="fd-stack" data-fd-stack>
+        <div class="fd-screen" data-root data-title="今天">
+          <header class="fd-navbar" data-fd-navbar="today-title">
+            <div class="fd-navbar__bar">
+              <div class="fd-navbar__leading">
+                <button class="fd-bar-button fd-bar-button--bold" type="button" id="edit-done" hidden>完成</button>
+              </div>
+              <p class="fd-navbar__title" aria-hidden="true">今天</p>
+              <div class="fd-navbar__trailing">
+                <button class="fd-bar-button" type="button" id="edit-add" data-fd-sheet-open="sheet-add" aria-label="添加小组件" hidden><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-plus"/></svg></button>
+                <button class="fd-bar-button" type="button" id="today-more" aria-label="更多" aria-haspopup="menu" aria-expanded="false" data-fd-menu="menu-today"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-ellipsis-circle"/></svg></button>
+              </div>
+            </div>
+          </header>
+          <div class="fd-screen__inner">
+            <header class="fd-page-header">
+              <p class="fd-eyebrow" id="today-date">今天</p>
+              <h1 class="fd-large-title" id="today-title">今天</h1>
+            </header>
+            <p class="fd-visually-hidden" id="today-status" role="status"></p>
+            <div class="fd-widgets" id="widgets" data-fd-reorder></div>
+            <p class="fd-footnote fd-secondary today-hint">点按小组件查看详情，长按进入编辑</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 收件箱：搜索、滑动操作、页面推入与边缘返回 -->
+    <section class="fd-panel" id="panel-inbox" role="tabpanel" aria-labelledby="tab-inbox">
+      <div class="fd-stack" data-fd-stack>
+        <div class="fd-screen" data-root data-title="收件箱">
+          <header class="fd-navbar" data-fd-navbar="inbox-title">
+            <div class="fd-navbar__bar">
+              <div class="fd-navbar__leading"></div>
+              <p class="fd-navbar__title" aria-hidden="true">收件箱</p>
+              <div class="fd-navbar__trailing">
+                <button class="fd-bar-button" type="button" aria-label="筛选" aria-haspopup="menu" aria-expanded="false" data-fd-menu="menu-filter"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-ellipsis-circle"/></svg></button>
+                <button class="fd-bar-button" type="button" aria-label="写邮件" data-fd-sheet-open="sheet-compose"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-compose"/></svg></button>
+              </div>
+            </div>
+          </header>
+          <div class="fd-screen__inner">
+            <header class="fd-page-header">
+              <h1 class="fd-large-title" id="inbox-title">收件箱</h1>
+              <p class="fd-lede" id="inbox-sub">2 封未读</p>
+            </header>
+            <form class="fd-search inbox-search" role="search" data-fd-search data-fd-filter="#mail-list" data-fd-empty="#mail-empty" onsubmit="return false">
+              <label class="fd-search__field">
+                <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-magnifier"/></svg>
+                <input type="search" placeholder="搜索邮件" aria-label="搜索邮件" autocomplete="off" enterkeyhint="search">
+                <button class="fd-search__clear" type="button" aria-label="清除"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-xmark-circle-fill"/></svg></button>
+              </label>
+              <button class="fd-search__cancel" type="button">取消</button>
+            </form>
+            <div class="fd-group fd-group--plain mail-list" id="mail-list" data-filter="all"></div>
+            <div class="fd-empty" id="mail-empty" hidden>
+              <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-tray"/></svg>
+              <h3>没有邮件</h3>
+              <p>换个关键词或筛选条件试试。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="fd-screen" id="mail-detail" data-hide-tabbar data-title="邮件">
+          <header class="fd-navbar" data-fd-navbar="mail-subject">
+            <div class="fd-navbar__bar">
+              <div class="fd-navbar__leading">
+                <button class="fd-navbar__back" type="button" data-fd-pop><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-left"/></svg><span class="fd-navbar__back-label">收件箱</span></button>
+              </div>
+              <p class="fd-navbar__title" aria-hidden="true" id="mail-nav-title">邮件</p>
+              <div class="fd-navbar__trailing"></div>
+            </div>
+          </header>
+          <div class="fd-screen__inner mail-detail">
+            <header class="mail-detail__head">
+              <span class="fd-avatar" id="md-avatar" style="--s:3rem" aria-hidden="true">林</span>
+              <div class="mail-detail__who">
+                <p class="mail-detail__from" id="md-from">林夏</p>
+                <p class="mail-detail__to fd-footnote fd-secondary">发给 我 · <span id="md-time">09:41</span></p>
+              </div>
+            </header>
+            <h1 class="fd-title2" id="mail-subject">主题</h1>
+            <div class="fd-prose mail-detail__body" id="md-body"></div>
+          </div>
+          <div class="fd-toolbar" role="toolbar" aria-label="邮件操作">
+            <button type="button" class="fd-bar-button" id="md-flag" aria-label="标记" aria-pressed="false"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-flag"/></svg></button>
+            <button type="button" class="fd-bar-button" id="md-archive" aria-label="归档"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-archive"/></svg></button>
+            <button type="button" class="fd-bar-button" id="md-delete" aria-label="删除"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-trash"/></svg></button>
+            <button type="button" class="fd-bar-button" id="md-reply" aria-label="回复"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-reply"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 控制：磁贴、竖向滑块 -->
+    <section class="fd-panel" id="panel-control" role="tabpanel" aria-labelledby="tab-control">
+      <div class="fd-stack" data-fd-stack>
+        <div class="fd-screen fd-wallpaper" data-root data-title="控制">
+          <div class="fd-screen__inner control">
+            <h1 class="fd-visually-hidden">控制中心</h1>
+            <div class="fd-cc">
+              <div class="fd-cc__tile fd-cc__tile--2x2 fd-cc__cluster" role="group" aria-label="连接">
+                <button class="fd-cc__round" style="--c:#e8710a" type="button" aria-pressed="false" data-cc="airplane" aria-label="飞行模式"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-airplane"/></svg></button>
+                <button class="fd-cc__round" style="--c:#248a3d" type="button" aria-pressed="true" data-cc="cellular" aria-label="蜂窝网络"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-antenna"/></svg></button>
+                <button class="fd-cc__round" type="button" aria-pressed="true" data-cc="wifi" aria-label="无线局域网"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-wifi"/></svg></button>
+                <button class="fd-cc__round" type="button" aria-pressed="false" data-cc="bluetooth" aria-label="蓝牙"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-bluetooth"/></svg></button>
+              </div>
+              <div class="fd-cc__tile fd-cc__tile--2x2 cc-media" role="group" aria-label="正在播放">
+                <div class="cc-media__head">
+                  <span class="cc-media__art" aria-hidden="true"><svg class="fd-icon"><use href="#fd-i-music-note"/></svg></span>
+                  <div class="cc-media__meta"><p class="cc-media__title" data-music="title">夜航</p><p class="cc-media__artist" data-music="artist">Lumen</p></div>
+                </div>
+                <div class="cc-media__controls">
+                  <button type="button" data-music="prev" aria-label="上一首"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-backward-fill"/></svg></button>
+                  <button type="button" data-music="toggle" aria-label="播放" class="cc-media__play"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-play-fill"/></svg></button>
+                  <button type="button" data-music="next" aria-label="下一首"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-forward-fill"/></svg></button>
+                </div>
+              </div>
+              <div class="fd-cc__tile fd-cc__tile--1x1"><button class="fd-cc__button" style="--c:#d70015" type="button" aria-pressed="false" data-cc="lock"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-lock"/></svg><span class="fd-visually-hidden">锁定屏幕方向</span></button></div>
+              <div class="fd-cc__tile fd-cc__tile--1x1"><button class="fd-cc__button" type="button" data-cc="calculator" data-fd-sheet-open="sheet-calc"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-calculator"/></svg><span class="fd-visually-hidden">计算器</span></button></div>
+              <div class="fd-cc__tile fd-cc__tile--1x2"><div class="fd-vslider" aria-label="亮度" aria-valuenow="65" style="--p:65%"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-sun"/></svg></span><span class="fd-vslider__fill"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-sun"/></svg></span></span></div></div>
+              <div class="fd-cc__tile fd-cc__tile--1x2"><div class="fd-vslider" aria-label="音量" aria-valuenow="40" style="--p:40%"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-volume"/></svg></span><span class="fd-vslider__fill"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-volume"/></svg></span></span></div></div>
+              <div class="fd-cc__tile fd-cc__tile--2x1"><button class="fd-cc__button cc-wide" style="--c:#5856d6" type="button" aria-pressed="false" data-cc="focus"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-moon-fill"/></svg><span>专注模式</span></button></div>
+              <div class="fd-cc__tile fd-cc__tile--2x1"><button class="fd-cc__button cc-wide" style="--c:#007aff" type="button" aria-pressed="false" data-cc="flashlight"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-flashlight"/></svg><span>手电筒</span></button></div>
+              <div class="fd-cc__tile fd-cc__tile--2x1"><button class="fd-cc__button cc-wide" style="--c:#c93400" type="button" aria-pressed="false" data-cc="timer"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-timer"/></svg><span>计时器</span></button></div>
+            </div>
+            <p class="fd-footnote cc-hint">拖动竖条调节亮度与音量，也可以聚焦后用方向键。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ 设置：分组列表、页面推入、弹层、警告框 -->
+    <section class="fd-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
+      <div class="fd-stack" data-fd-stack>
+        <div class="fd-screen" data-root data-title="设置">
+          <header class="fd-navbar" data-fd-navbar="settings-title">
+            <div class="fd-navbar__bar"><div class="fd-navbar__leading"></div><p class="fd-navbar__title" aria-hidden="true">设置</p><div class="fd-navbar__trailing"></div></div>
+          </header>
+          <div class="fd-screen__inner">
+            <header class="fd-page-header"><h1 class="fd-large-title" id="settings-title">设置</h1></header>
+
+            <section class="fd-section" aria-label="账户">
+              <div class="fd-group">
+                <button class="fd-row fd-row--link" type="button" data-fd-push="screen-account">
+                  <span class="fd-avatar fd-avatar--blue" style="--s:3.5rem" aria-hidden="true">夏</span>
+                  <span class="fd-row__copy"><span class="fd-row__title" style="font-size:1.25rem;font-weight:600">林夏</span><p>账户、云端同步与安全</p></span>
+                  <svg class="fd-row__chevron" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <section class="fd-section" aria-labelledby="set-look">
+              <h2 class="fd-section__header" id="set-look">外观</h2>
+              <div class="fd-group">
+                <div class="fd-row">
+                  <span class="fd-tile fd-tile--indigo" aria-hidden="true"><svg><use href="#fd-i-sun"/></svg></span>
+                  <div class="fd-row__copy" style="flex-basis:3em"><span class="fd-row__title" id="theme-label">主题</span></div>
+                  <div class="fd-segmented fd-row__control" role="radiogroup" aria-labelledby="theme-label" style="inline-size:11rem">
+                    <label><input type="radio" name="theme" value="auto" checked><span>自动</span></label>
+                    <label><input type="radio" name="theme" value="light"><span>浅色</span></label>
+                    <label><input type="radio" name="theme" value="dark"><span>深色</span></label>
+                  </div>
+                </div>
+                <div class="fd-row">
+                  <span class="fd-tile fd-tile--pink" aria-hidden="true"><svg><use href="#fd-i-sparkles"/></svg></span>
+                  <div class="fd-row__copy" style="flex-basis:3.5em"><span class="fd-row__title" id="tint-label">强调色</span></div>
+                  <div class="tint-picker fd-row__control" role="radiogroup" aria-labelledby="tint-label">
+                    <span class="tint-dot" style="--dot:#0071e3"><input type="radio" name="tint" value="" aria-label="蓝色" checked></span>
+                    <span class="tint-dot" style="--dot:#5856d6"><input type="radio" name="tint" value="indigo" aria-label="靛蓝"></span>
+                    <span class="tint-dot" style="--dot:#1e7b37"><input type="radio" name="tint" value="green" aria-label="绿色"></span>
+                    <span class="tint-dot" style="--dot:#c93400"><input type="radio" name="tint" value="orange" aria-label="橙色"></span>
+                    <span class="tint-dot" style="--dot:#c8114f"><input type="radio" name="tint" value="pink" aria-label="粉色"></span>
+                  </div>
+                </div>
+                <div class="fd-row">
+                  <span class="fd-tile fd-tile--teal" aria-hidden="true"><svg><use href="#fd-i-drop"/></svg></span>
+                  <div class="fd-row__copy"><label for="look-ios26">iOS 26 外观</label><p id="look-note">浮动玻璃栏与大圆角</p></div>
+                  <span class="fd-switch fd-row__control"><input type="checkbox" role="switch" id="look-ios26" autocomplete="off" aria-describedby="look-note"><span class="fd-switch__track" aria-hidden="true"></span></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="fd-section" aria-labelledby="set-general">
+              <h2 class="fd-section__header" id="set-general">通用</h2>
+              <div class="fd-group">
+                <button class="fd-row fd-row--link" type="button" data-fd-push="screen-notify">
+                  <span class="fd-tile fd-tile--red" aria-hidden="true"><svg><use href="#fd-i-bell"/></svg></span>
+                  <span class="fd-row__copy">通知</span>
+                  <span class="fd-row__value">已开启</span>
+                  <svg class="fd-row__chevron" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="fd-row fd-row--link" type="button" data-fd-sheet-open="sheet-time">
+                  <span class="fd-tile fd-tile--indigo" aria-hidden="true"><svg><use href="#fd-i-moon"/></svg></span>
+                  <span class="fd-row__copy">勿扰时段</span>
+                  <span class="fd-row__value" id="dnd-value">22:00</span>
+                  <svg class="fd-row__chevron" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="fd-row">
+                  <span class="fd-tile fd-tile--gray" aria-hidden="true"><svg><use href="#fd-i-eye"/></svg></span>
+                  <div class="fd-row__copy"><label for="motion-note">减少动态效果</label><p>跟随系统设置，开启后弹簧和过渡会简化为淡入淡出。</p></div>
+                  <span class="fd-row__value" id="motion-note">—</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="fd-section" aria-labelledby="set-data">
+              <h2 class="fd-section__header" id="set-data">数据</h2>
+              <div class="fd-group">
+                <button class="fd-row fd-row--link" type="button" data-fd-sheet-open="sheet-clear">
+                  <span class="fd-tile fd-tile--orange" aria-hidden="true"><svg><use href="#fd-i-archive"/></svg></span>
+                  <span class="fd-row__copy">清除缓存</span>
+                  <span class="fd-row__value">12.4 MB</span>
+                </button>
+                <button class="fd-row fd-row--link" type="button" data-fd-dialog-open="alert-reset" style="color:var(--fd-danger-text)">
+                  <span class="fd-tile fd-tile--red" aria-hidden="true"><svg><use href="#fd-i-arrow-clockwise"/></svg></span>
+                  <span class="fd-row__copy">还原所有设置</span>
+                </button>
+              </div>
+              <p class="fd-section__footer">还原会恢复主题、强调色、外观、小组件和邮件，不会影响账户。</p>
+            </section>
+          </div>
+        </div>
+
+        <div class="fd-screen" id="screen-notify" data-title="通知">
+          <header class="fd-navbar" data-fd-navbar="notify-title">
+            <div class="fd-navbar__bar">
+              <div class="fd-navbar__leading"><button class="fd-navbar__back" type="button" data-fd-pop><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-left"/></svg><span class="fd-navbar__back-label">设置</span></button></div>
+              <p class="fd-navbar__title" aria-hidden="true">通知</p><div class="fd-navbar__trailing"></div>
+            </div>
+          </header>
+          <div class="fd-screen__inner">
+            <header class="fd-page-header"><h1 class="fd-large-title" id="notify-title">通知</h1></header>
+            <section class="fd-section" aria-label="通知开关">
+              <div class="fd-group">
+                <div class="fd-row">
+                  <div class="fd-row__copy"><label for="n-allow">允许通知</label><p id="n-allow-d">关闭后将不再收到任何提醒。</p></div>
+                  <span class="fd-switch fd-row__control"><input id="n-allow" type="checkbox" role="switch" aria-describedby="n-allow-d" aria-controls="n-options" data-fd-reveal="n-options" checked><span class="fd-switch__track" aria-hidden="true"></span></span>
+                </div>
+                <div class="fd-reveal" id="n-options" inert>
+                  <div class="fd-reveal__inner">
+                    <div class="fd-row"><div class="fd-row__copy"><label for="n-banner">横幅</label></div><span class="fd-switch fd-row__control"><input id="n-banner" type="checkbox" role="switch" checked><span class="fd-switch__track" aria-hidden="true"></span></span></div>
+                    <div class="fd-row"><div class="fd-row__copy"><label for="n-sound">声音</label></div><span class="fd-switch fd-row__control"><input id="n-sound" type="checkbox" role="switch"><span class="fd-switch__track" aria-hidden="true"></span></span></div>
+                    <div class="fd-row"><div class="fd-row__copy"><label for="n-badge">角标</label></div><span class="fd-switch fd-row__control"><input id="n-badge" type="checkbox" role="switch" checked><span class="fd-switch__track" aria-hidden="true"></span></span></div>
+                  </div>
+                </div>
+              </div>
+              <p class="fd-section__footer">横幅会在屏幕顶部短暂出现，向上滑动即可关闭。</p>
+            </section>
+            <section class="fd-section" aria-label="预览">
+              <div class="fd-group">
+                <div class="fd-row"><div class="fd-row__copy">试一试</div><button class="fd-button fd-button--tinted fd-row__control" type="button" id="try-banner">发送测试通知</button></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="fd-screen" id="screen-account" data-title="账户">
+          <header class="fd-navbar" data-fd-navbar="account-title">
+            <div class="fd-navbar__bar">
+              <div class="fd-navbar__leading"><button class="fd-navbar__back" type="button" data-fd-pop><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-left"/></svg><span class="fd-navbar__back-label">设置</span></button></div>
+              <p class="fd-navbar__title" aria-hidden="true">账户</p><div class="fd-navbar__trailing"></div>
+            </div>
+          </header>
+          <div class="fd-screen__inner">
+            <header class="fd-page-header"><h1 class="fd-large-title" id="account-title">账户</h1></header>
+            <section class="fd-section" aria-label="账户信息">
+              <div class="fd-group">
+                <div class="fd-row"><div class="fd-row__copy">姓名</div><span class="fd-row__value">林夏</span></div>
+                <div class="fd-row"><div class="fd-row__copy">邮箱</div><span class="fd-row__value">xia@example.com</span></div>
+                <div class="fd-row"><div class="fd-row__copy">手机号</div><span class="fd-row__value">138 **** 0000</span></div>
+              </div>
+              <p class="fd-section__footer">在左边缘向右滑动，可以返回上一页。</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="fd-tabbar" data-fd-tabs aria-label="主要导航">
+      <button class="fd-tabbar__item" role="tab" id="tab-today" aria-selected="true" aria-controls="panel-today" type="button"><svg class="fd-icon fd-icon--off" aria-hidden="true"><use href="#fd-i-house"/></svg><svg class="fd-icon fd-icon--on" aria-hidden="true"><use href="#fd-i-house-fill"/></svg><span>今天</span></button>
+      <button class="fd-tabbar__item" role="tab" id="tab-inbox" aria-selected="false" aria-controls="panel-inbox" type="button"><svg class="fd-icon fd-icon--off" aria-hidden="true"><use href="#fd-i-tray"/></svg><svg class="fd-icon fd-icon--on" aria-hidden="true"><use href="#fd-i-tray-fill"/></svg><span>收件箱</span><span class="fd-badge fd-tabbar__badge" id="inbox-badge">2</span></button>
+      <button class="fd-tabbar__item" role="tab" id="tab-control" aria-selected="false" aria-controls="panel-control" type="button"><svg class="fd-icon fd-icon--off" aria-hidden="true"><use href="#fd-i-slider"/></svg><svg class="fd-icon fd-icon--on fd-icon--bold" aria-hidden="true"><use href="#fd-i-slider"/></svg><span>控制</span></button>
+      <button class="fd-tabbar__item" role="tab" id="tab-settings" aria-selected="false" aria-controls="panel-settings" type="button"><svg class="fd-icon fd-icon--off" aria-hidden="true"><use href="#fd-i-gear"/></svg><svg class="fd-icon fd-icon--on" aria-hidden="true"><use href="#fd-i-gear-fill"/></svg><span>设置</span></button>
+    </nav>
+  </div>
+
+  <!-- 灵动岛式实时提示：计时器运行时显示 -->
+  <div class="fd-island" popover="manual" data-state="hidden" aria-label="计时器实时活动">
+    <button class="fd-island__compact" type="button" aria-expanded="false" aria-label="展开计时器">
+      <svg class="fd-icon" aria-hidden="true" style="color:#ff9f0a"><use href="#fd-i-timer"/></svg>
+      <span class="fd-numeric" data-island="time">10:00</span>
+    </button>
+    <div class="fd-island__expanded">
+      <p class="island-label">计时器</p>
+      <p class="island-time fd-numeric" data-island="time">10:00</p>
+      <div class="island-actions">
+        <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#3a3a3c" type="button" data-fd-island-collapse aria-label="收起"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-up"/></svg></button>
+        <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#3a3a3c" type="button" data-timer="reset" aria-label="结束计时"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-xmark"/></svg></button>
+        <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#ff9f0a;--on:#000" type="button" data-timer="toggle" aria-label="暂停计时"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-pause-fill"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 菜单 -->
+  <div class="fd-menu" id="menu-today" popover="manual" aria-label="今天">
+    <button class="fd-menu__item" role="menuitem" data-value="edit" type="button">编辑小组件 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-pencil"/></svg></button>
+    <button class="fd-menu__item" role="menuitem" data-value="add" type="button">添加小组件 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-plus"/></svg></button>
+  </div>
+  <div class="fd-menu" id="menu-widget" popover="manual" aria-label="小组件">
+    <button class="fd-menu__item" role="menuitem" data-value="edit" type="button">编辑主屏幕 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-pencil"/></svg></button>
+    <button class="fd-menu__item" role="menuitem" data-value="add" type="button">添加小组件 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-plus"/></svg></button>
+    <hr class="fd-menu__sep" role="separator">
+    <button class="fd-menu__item fd-menu__item--danger" role="menuitem" data-value="remove" type="button">移除小组件 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-minus"/></svg></button>
+  </div>
+  <div class="fd-menu" id="menu-timer" popover="manual" aria-label="计时器">
+    <button class="fd-menu__item" role="menuitem" data-value="timer-demo" type="button">演示：10 秒 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-timer"/></svg></button>
+    <button class="fd-menu__item" role="menuitem" data-value="timer-reset" type="button">重置 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-arrow-clockwise"/></svg></button>
+    <hr class="fd-menu__sep" role="separator">
+    <button class="fd-menu__item" role="menuitem" data-value="edit" type="button">编辑主屏幕 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-pencil"/></svg></button>
+    <button class="fd-menu__item fd-menu__item--danger" role="menuitem" data-value="remove" type="button">移除小组件 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-minus"/></svg></button>
+  </div>
+  <div class="fd-menu" id="menu-filter" popover="manual" aria-label="筛选邮件">
+    <button class="fd-menu__item" role="menuitemradio" aria-checked="true" data-value="all" data-group="filter" type="button">全部邮件</button>
+    <button class="fd-menu__item" role="menuitemradio" aria-checked="false" data-value="unread" data-group="filter" type="button">未读</button>
+    <button class="fd-menu__item" role="menuitemradio" aria-checked="false" data-value="flagged" data-group="filter" type="button">已标记</button>
+    <hr class="fd-menu__sep" role="separator">
+    <button class="fd-menu__item" role="menuitem" data-value="read-all" type="button">全部标为已读 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-checkmark-circle"/></svg></button>
+  </div>
+
+  <!-- 小组件详情弹层 -->
+  <dialog class="fd-sheet" id="sheet-weather" data-fd-sheet data-detents="medium large" aria-labelledby="sheet-weather-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header"><span></span><h2 class="fd-sheet__title" id="sheet-weather-title">上海</h2><button class="fd-bar-button fd-bar-button--bold" type="button" data-fd-sheet-close>完成</button></header>
+    <div class="fd-sheet__body">
+      <div class="weather-now"><p class="weather-now__temp">24°</p><p class="weather-now__text">多云</p><p class="fd-secondary">最高 27° · 最低 19° · 体感 25°</p></div>
+      <section class="fd-section" aria-labelledby="w-hourly">
+        <h3 class="fd-section__header" id="w-hourly">逐小时预报</h3>
+        <div class="fd-group"><div class="fd-hourly" role="list">
+          <div role="listitem"><span class="fd-footnote fd-secondary">现在</span><svg class="fd-icon" aria-hidden="true" style="--fd-icon-a:#ff9f0a;--fd-icon-b:var(--fd-text-2)"><use href="#fd-i-cloud-sun"/></svg><strong>24°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">15</span><svg class="fd-icon" aria-hidden="true" style="--fd-icon-a:#ff9f0a;--fd-icon-b:var(--fd-text-2)"><use href="#fd-i-cloud-sun"/></svg><strong>26°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">16</span><svg class="fd-icon" aria-hidden="true" style="color:#ff9f0a"><use href="#fd-i-sun"/></svg><strong>27°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">17</span><svg class="fd-icon" aria-hidden="true" style="color:#ff9f0a"><use href="#fd-i-sun"/></svg><strong>26°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">18</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-cloud"/></svg><strong>24°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">19</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-cloud-rain"/></svg><strong>22°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">20</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-moon"/></svg><strong>21°</strong></div>
+        </div></div>
+      </section>
+      <section class="fd-section" aria-labelledby="w-days">
+        <h3 class="fd-section__header" id="w-days">未来五天</h3>
+        <div class="fd-group">
+          <div class="fd-row"><span class="fd-forecast__day">今天</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-cloud-sun"/></svg><span class="fd-forecast__t fd-numeric">19°</span><span class="fd-forecast__bar"><i style="--l:10%;--r:30%"></i></span><span class="fd-forecast__t fd-numeric">27°</span></div>
+          <div class="fd-row"><span class="fd-forecast__day">周四</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-cloud-rain"/></svg><span class="fd-forecast__t fd-numeric">17°</span><span class="fd-forecast__bar"><i style="--l:0%;--r:48%"></i></span><span class="fd-forecast__t fd-numeric">23°</span></div>
+          <div class="fd-row"><span class="fd-forecast__day">周五</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-cloud"/></svg><span class="fd-forecast__t fd-numeric">16°</span><span class="fd-forecast__bar"><i style="--l:0%;--r:55%"></i></span><span class="fd-forecast__t fd-numeric">22°</span></div>
+          <div class="fd-row"><span class="fd-forecast__day">周六</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-sun"/></svg><span class="fd-forecast__t fd-numeric">15°</span><span class="fd-forecast__bar"><i style="--l:0%;--r:20%"></i></span><span class="fd-forecast__t fd-numeric">26°</span></div>
+          <div class="fd-row"><span class="fd-forecast__day">周日</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-sun"/></svg><span class="fd-forecast__t fd-numeric">16°</span><span class="fd-forecast__bar"><i style="--l:5%;--r:12%"></i></span><span class="fd-forecast__t fd-numeric">28°</span></div>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="fd-sheet" id="sheet-activity" data-fd-sheet data-detents="medium large" aria-labelledby="sheet-activity-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header"><span></span><h2 class="fd-sheet__title" id="sheet-activity-title">活动</h2><button class="fd-bar-button fd-bar-button--bold" type="button" data-fd-sheet-close>完成</button></header>
+    <div class="fd-sheet__body">
+      <div class="act-hero">
+        <div class="fd-gauge" style="--size:11rem">
+          <svg class="fd-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="fd-ring__track" cx="50" cy="50" r="42" pathLength="100" style="--c:#fa114f"/><circle class="fd-ring__bar" cx="50" cy="50" r="42" pathLength="100" style="--c:#fa114f;--v:68"/>
+            <circle class="fd-ring__track" cx="50" cy="50" r="30" pathLength="100" style="--c:#92e82a"/><circle class="fd-ring__bar" cx="50" cy="50" r="30" pathLength="100" style="--c:#92e82a;--v:93"/>
+            <circle class="fd-ring__track" cx="50" cy="50" r="18" pathLength="100" style="--c:#1eeaef"/><circle class="fd-ring__bar" cx="50" cy="50" r="18" pathLength="100" style="--c:#1eeaef;--v:75"/>
+          </svg>
+        </div>
+      </div>
+      <div class="fd-group act-metrics">
+        <div class="fd-row"><span class="act-dot" style="--c:#fa114f"></span><div class="fd-row__copy">活动<p>目标 600 千卡</p></div><strong class="fd-numeric"><span data-fd-count="412">412</span> 千卡</strong></div>
+        <div class="fd-row"><span class="act-dot" style="--c:#92e82a"></span><div class="fd-row__copy">锻炼<p>目标 30 分钟</p></div><strong class="fd-numeric"><span data-fd-count="28">28</span> 分钟</strong></div>
+        <div class="fd-row"><span class="act-dot" style="--c:#1eeaef"></span><div class="fd-row__copy">站立<p>目标 12 小时</p></div><strong class="fd-numeric"><span data-fd-count="9">9</span> 小时</strong></div>
+      </div>
+      <section class="fd-section" aria-labelledby="act-week">
+        <h3 class="fd-section__header" id="act-week">本周活动</h3>
+        <div class="fd-group" style="padding:1rem"><div class="fd-bars" style="block-size:7rem;margin:0" data-fd-appear role="img" aria-label="周一到周日的活动千卡：320、410、280、500、412、0、0">
+          <div class="fd-bars__col" style="--h:64%;--i:0"><div class="fd-bars__bar"></div><span>一</span></div><div class="fd-bars__col" style="--h:82%;--i:1"><div class="fd-bars__bar"></div><span>二</span></div>
+          <div class="fd-bars__col" style="--h:56%;--i:2"><div class="fd-bars__bar"></div><span>三</span></div><div class="fd-bars__col" style="--h:100%;--i:3"><div class="fd-bars__bar"></div><span>四</span></div>
+          <div class="fd-bars__col" aria-current="true" style="--h:82%;--i:4"><div class="fd-bars__bar"></div><span>五</span></div><div class="fd-bars__col" style="--h:6%;--i:5"><div class="fd-bars__bar"></div><span>六</span></div>
+          <div class="fd-bars__col" style="--h:6%;--i:6"><div class="fd-bars__bar"></div><span>日</span></div>
+        </div></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="fd-sheet" id="sheet-stocks" data-fd-sheet data-detents="medium large" aria-labelledby="sheet-stocks-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header"><span></span><h2 class="fd-sheet__title" id="sheet-stocks-title">NOVA · 新星科技</h2><button class="fd-bar-button fd-bar-button--bold" type="button" data-fd-sheet-close>完成</button></header>
+    <div class="fd-sheet__body">
+      <p class="stock-price fd-numeric" id="stock-price" aria-live="off">128.40</p>
+      <p class="stock-change fd-numeric" id="stock-change" style="--c:var(--fd-success-text)">+2.9 (+2.3%) · 今日</p>
+      <div class="fd-chart" id="stock-chart" role="img" aria-label="价格走势图，左右拖动查看每个时间点的价格">
+        <svg class="fd-spark fd-chart__svg" id="stock-svg" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true" data-fd-appear style="--c:var(--fd-success-text)"><path class="fd-spark__area"/><path class="fd-spark__line" pathLength="1"/></svg>
+        <div class="fd-chart__rule" hidden><span class="fd-chart__dot"></span><span class="fd-chart__tip fd-numeric"></span></div>
+      </div>
+      <div class="fd-segmented stock-range" role="radiogroup" aria-label="时间范围">
+        <label><input type="radio" name="range" value="day" checked><span>1 日</span></label>
+        <label><input type="radio" name="range" value="week"><span>1 周</span></label>
+        <label><input type="radio" name="range" value="month"><span>1 月</span></label>
+      </div>
+      <div class="fd-group" style="margin-block-start:1.25rem">
+        <div class="fd-row"><div class="fd-row__copy">开盘</div><span class="fd-row__value fd-numeric">125.50</span></div>
+        <div class="fd-row"><div class="fd-row__copy">最高</div><span class="fd-row__value fd-numeric">129.10</span></div>
+        <div class="fd-row"><div class="fd-row__copy">最低</div><span class="fd-row__value fd-numeric">124.80</span></div>
+        <div class="fd-row"><div class="fd-row__copy">成交量</div><span class="fd-row__value fd-numeric">2.3 亿</span></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="fd-sheet" id="sheet-reminders" data-fd-sheet data-detents="medium large" aria-labelledby="sheet-rem-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header"><span></span><h2 class="fd-sheet__title" id="sheet-rem-title">提醒事项</h2><button class="fd-bar-button fd-bar-button--bold" type="button" data-fd-sheet-close>完成</button></header>
+    <div class="fd-sheet__body">
+      <form class="fd-group" id="rem-form" autocomplete="off">
+        <div class="fd-row">
+          <span class="fd-tile fd-tile--blue" aria-hidden="true"><svg><use href="#fd-i-plus"/></svg></span>
+          <label class="fd-visually-hidden" for="rem-input">新提醒</label>
+          <input class="fd-input" id="rem-input" placeholder="新提醒" enterkeyhint="done">
+          <button class="fd-bar-button fd-bar-button--bold" type="submit" style="margin-inline-end:-.5rem">添加</button>
+        </div>
+      </form>
+      <p class="fd-section__footer" style="margin-block-end:.25rem">向左滑动可以删除，滑过一半会直接删除。</p>
+      <div class="fd-group" id="rem-sheet-list" style="margin-block-start:1rem"></div>
+    </div>
+  </dialog>
+
+  <dialog class="fd-sheet" id="sheet-add" data-fd-sheet data-detents="medium large" aria-labelledby="sheet-add-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header"><span></span><h2 class="fd-sheet__title" id="sheet-add-title">添加小组件</h2><button class="fd-bar-button fd-bar-button--bold" type="button" data-fd-sheet-close>完成</button></header>
+    <div class="fd-sheet__body">
+      <div class="fd-group" id="add-list"></div>
+      <div class="fd-empty" id="add-empty" hidden><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-checkmark-circle"/></svg><h3>已全部添加</h3><p>长按任意小组件可以把它移除。</p></div>
+    </div>
+  </dialog>
+
+  <dialog class="fd-sheet" id="sheet-compose" data-fd-sheet data-detents="medium large" aria-labelledby="sheet-compose-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header">
+      <button class="fd-bar-button" type="button" data-fd-sheet-close>取消</button>
+      <h2 class="fd-sheet__title" id="sheet-compose-title">新邮件</h2>
+      <button class="fd-bar-button fd-bar-button--bold" type="button" id="compose-send" data-fd-sheet-close="send" disabled>发送</button>
+    </header>
+    <div class="fd-sheet__body">
+      <div class="fd-group">
+        <div class="fd-row"><label class="fd-row__title compose-label" for="c-to">收件人</label><input class="fd-input" id="c-to" type="text" autocomplete="off" placeholder="姓名或邮箱"></div>
+        <div class="fd-row"><label class="fd-row__title compose-label" for="c-subject">主题</label><input class="fd-input" id="c-subject" type="text" autocomplete="off"></div>
+        <div class="fd-row"><label class="fd-visually-hidden" for="c-body">正文</label><textarea class="fd-input" id="c-body" placeholder="写点什么……"></textarea></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="fd-sheet fd-sheet--auto" id="sheet-time" data-fd-sheet aria-labelledby="sheet-time-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header">
+      <button class="fd-bar-button" type="button" data-fd-sheet-close>取消</button>
+      <h2 class="fd-sheet__title" id="sheet-time-title">勿扰开始时间</h2>
+      <button class="fd-bar-button fd-bar-button--bold" type="button" data-fd-sheet-close="done">完成</button>
+    </header>
+    <div class="fd-sheet__body">
+      <div class="fd-picker" role="group" aria-label="时间">
+        <div class="fd-wheel" id="dnd-h" aria-label="小时"></div><span class="fd-picker__unit" aria-hidden="true">:</span><div class="fd-wheel" id="dnd-m" aria-label="分钟"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="fd-sheet fd-sheet--action" id="sheet-clear" data-fd-sheet aria-label="清除缓存">
+    <div class="fd-actions" role="group"><p class="fd-actions__label">清除后需要重新下载图片和离线数据</p><button type="button" data-danger data-fd-sheet-close="clear">清除缓存（12.4 MB）</button></div>
+    <div class="fd-actions" role="group"><button type="button" value="cancel" data-fd-sheet-close="cancel">取消</button></div>
+  </dialog>
+
+  <dialog class="fd-sheet fd-sheet--auto" id="sheet-calc" data-fd-sheet aria-labelledby="sheet-calc-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header"><span></span><h2 class="fd-sheet__title" id="sheet-calc-title">计算器</h2><button class="fd-bar-button fd-bar-button--bold" type="button" data-fd-sheet-close>完成</button></header>
+    <div class="fd-sheet__body"><p class="fd-secondary" style="text-align:center;margin:1rem 0 2rem">这里可以放任何轻量工具。弹层会在下滑超过一半时关闭。</p></div>
+  </dialog>
+
+  <dialog class="fd-alert" id="alert-reset" data-fd-dialog aria-labelledby="alert-reset-t" aria-describedby="alert-reset-d">
+    <div class="fd-alert__body"><h2 id="alert-reset-t">还原所有设置？</h2><p id="alert-reset-d">主题、强调色、外观、小组件和邮件会恢复到初始状态。</p></div>
+    <form class="fd-alert__actions" method="dialog"><button value="cancel" autofocus>取消</button><button value="confirm" data-danger>还原</button></form>
+  </dialog>
+
+  <!-- 小组件模板：每个小组件一段独立的标记，可以整段复制到自己的页面 -->
+  <template id="tpl-weather">
+    <article class="fd-widget fd-widget--s fd-widget--sky fd-press" data-widget="weather" data-sheet="sheet-weather" data-fd-context="menu-widget" tabindex="0" aria-haspopup="dialog" aria-label="天气：上海，24 度，多云，最高 27 度，最低 19 度">
+      <div class="fd-widget__head"><span>上海</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-location-fill"/></svg></div>
+      <p class="fd-widget__big">24°</p>
+      <div class="fd-widget__spacer"></div>
+      <svg class="fd-icon fd-widget__glyph" aria-hidden="true"><use href="#fd-i-cloud-sun"/></svg>
+      <p class="fd-widget__caption">多云</p>
+      <p class="fd-widget__caption">最高 27° 最低 19°</p>
+    </article>
+  </template>
+  <template id="tpl-calendar">
+    <article class="fd-widget fd-widget--s" data-widget="calendar" data-fd-context="menu-widget" tabindex="0" aria-label="日历">
+      <p class="fd-widget__head" style="--c:var(--fd-danger-text)" data-cal="weekday">星期三</p>
+      <p class="fd-cal__day" data-cal="day">2</p>
+      <div class="fd-cal__events">
+        <p class="fd-event" style="--c:var(--fd-blue)"><span>设计评审<small>10:00</small></span></p>
+        <p class="fd-event" style="--c:var(--fd-green)"><span>团队午餐</span></p>
+      </div>
+    </article>
+  </template>
+  <template id="tpl-rings">
+    <article class="fd-widget fd-widget--m fd-widget--dark fd-widget--rings fd-press" data-widget="rings" data-sheet="sheet-activity" data-fd-context="menu-widget" tabindex="0" aria-haspopup="dialog" aria-label="活动圆环：活动 412 千卡，锻炼 28 分钟，站立 9 小时">
+      <div class="fd-gauge">
+        <svg class="fd-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="fd-ring__track" cx="50" cy="50" r="42" pathLength="100" style="--c:#fa114f"/><circle class="fd-ring__bar" cx="50" cy="50" r="42" pathLength="100" style="--c:#fa114f;--v:68"/>
+          <circle class="fd-ring__track" cx="50" cy="50" r="30" pathLength="100" style="--c:#92e82a"/><circle class="fd-ring__bar" cx="50" cy="50" r="30" pathLength="100" style="--c:#92e82a;--v:93"/>
+          <circle class="fd-ring__track" cx="50" cy="50" r="18" pathLength="100" style="--c:#1eeaef"/><circle class="fd-ring__bar" cx="50" cy="50" r="18" pathLength="100" style="--c:#1eeaef;--v:75"/>
+        </svg>
+      </div>
+      <div class="fd-legend">
+        <span><span class="fd-legend__label" style="--c:#fa114f">活动</span><span class="fd-legend__value">412<small>/600 千卡</small></span></span>
+        <span><span class="fd-legend__label" style="--c:#92e82a">锻炼</span><span class="fd-legend__value">28<small>/30 分钟</small></span></span>
+        <span><span class="fd-legend__label" style="--c:#1eeaef">站立</span><span class="fd-legend__value">9<small>/12 小时</small></span></span>
+      </div>
+    </article>
+  </template>
+  <template id="tpl-battery">
+    <article class="fd-widget fd-widget--s" data-widget="battery" data-fd-context="menu-widget" tabindex="0" aria-label="电池：手机 82%，手表 64%，耳机 38%">
+      <div class="fd-battery">
+        <div class="fd-battery__item"><div class="fd-gauge"><svg class="fd-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="fd-ring__track" cx="50" cy="50" r="40" pathLength="100" style="--c:var(--fd-green);--w:12"/><circle class="fd-ring__bar" cx="50" cy="50" r="40" pathLength="100" style="--c:var(--fd-green);--w:12;--v:82"/></svg><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-phone"/></svg></div><span>82%</span></div>
+        <div class="fd-battery__item"><div class="fd-gauge"><svg class="fd-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="fd-ring__track" cx="50" cy="50" r="40" pathLength="100" style="--c:var(--fd-green);--w:12"/><circle class="fd-ring__bar" cx="50" cy="50" r="40" pathLength="100" style="--c:var(--fd-green);--w:12;--v:64"/></svg><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-watch"/></svg></div><span>64%</span></div>
+        <div class="fd-battery__item"><div class="fd-gauge"><svg class="fd-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="fd-ring__track" cx="50" cy="50" r="40" pathLength="100" style="--c:var(--fd-orange);--w:12"/><circle class="fd-ring__bar" cx="50" cy="50" r="40" pathLength="100" style="--c:var(--fd-orange);--w:12;--v:38"/></svg><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-headphones"/></svg></div><span>38%</span></div>
+        <div class="fd-battery__item" aria-hidden="true"><div class="fd-gauge"><svg class="fd-ring" viewBox="0 0 100 100"><circle class="fd-ring__track" cx="50" cy="50" r="40" pathLength="100" style="--c:var(--fd-gray);--w:12"/></svg></div><span>&nbsp;</span></div>
+      </div>
+    </article>
+  </template>
+  <template id="tpl-timer">
+    <article class="fd-widget fd-widget--s fd-widget--timer" data-widget="timer" data-fd-context="menu-timer" tabindex="0" aria-label="计时器">
+      <div class="fd-widget__head" style="--c:var(--fd-warning-text)"><span>计时器</span><button class="fd-roundbtn fd-roundbtn--sm" style="--c:var(--fd-orange);--on:#000" type="button" data-timer="toggle" aria-label="开始计时"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-play-fill"/></svg></button></div>
+      <div class="fd-gauge"><svg class="fd-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="fd-ring__track" cx="50" cy="50" r="42" pathLength="100" style="--c:var(--fd-orange);--w:9"/><circle class="fd-ring__bar" cx="50" cy="50" r="42" pathLength="100" style="--c:var(--fd-orange);--w:9;--v:100"/></svg><span class="fd-timer__time" data-timer="time">10:00</span></div>
+    </article>
+  </template>
+  <template id="tpl-music">
+    <article class="fd-widget fd-widget--m fd-widget--music" data-widget="music" data-fd-context="menu-widget" tabindex="0" aria-label="音乐播放器">
+      <div class="fd-music__top"><span class="fd-music__art" data-music="art" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-music-note"/></svg></span><div class="fd-music__meta"><p class="fd-music__title" data-music="title">夜航</p><p class="fd-music__artist" data-music="artist">Lumen</p></div></div>
+      <div class="fd-music__bar" data-music="bar" role="progressbar" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      <div class="fd-music__controls">
+        <button type="button" data-music="prev" aria-label="上一首"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-backward-fill"/></svg></button>
+        <button type="button" class="fd-music__play" data-music="toggle" aria-label="播放"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-play-fill"/></svg></button>
+        <button type="button" data-music="next" aria-label="下一首"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-forward-fill"/></svg></button>
+      </div>
+    </article>
+  </template>
+  <template id="tpl-reminders">
+    <article class="fd-widget fd-widget--l" data-widget="reminders" data-fd-context="menu-widget" aria-label="提醒事项">
+      <button class="fd-rem__head" type="button" data-fd-sheet-open="sheet-reminders" aria-label="打开提醒事项列表">
+        <span><span class="fd-rem__badge"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-list-bullet"/></svg></span><span class="fd-rem__label">提醒事项</span></span>
+        <span class="fd-rem__count" data-rem="count">4</span>
+      </button>
+      <div class="fd-rem__list" data-rem="list"></div>
+    </article>
+  </template>
+  <template id="tpl-stocks">
+    <article class="fd-widget fd-widget--m fd-widget--dark fd-press" data-widget="stocks" data-sheet="sheet-stocks" data-fd-context="menu-widget" tabindex="0" aria-haspopup="dialog" aria-label="行情：NOVA 128.40，上涨 2.3%">
+      <div class="fd-stock__row"><div><p class="fd-stock__symbol">NOVA</p><p class="fd-stock__name">新星科技</p></div><div style="text-align:end"><p class="fd-stock__price">128.40</p><p class="fd-stock__change" style="--c:#30d158">+2.3%</p></div></div>
+      <svg class="fd-spark" data-spark="widget" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" data-fd-appear style="--c:#30d158"><path class="fd-spark__area"/><path class="fd-spark__line" pathLength="1"/></svg>
+    </article>
+  </template>
+  <template id="tpl-home">
+    <article class="fd-widget fd-widget--m" data-widget="home" data-fd-context="menu-widget" tabindex="0" aria-label="家居">
+      <div class="fd-widget__head"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-house-fill"/></svg><span>家居</span></div>
+      <div class="fd-home">
+        <button class="fd-tilebtn" type="button" aria-pressed="true" style="--c:#ffcc00;--on:#1d1d1f"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-lightbulb-fill"/></svg><span>客厅灯<small data-state>开</small></span></button>
+        <button class="fd-tilebtn" type="button" aria-pressed="false" style="--c:#0071e3"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-snowflake"/></svg><span>空调<small data-state>关</small></span></button>
+        <button class="fd-tilebtn" type="button" aria-pressed="false" style="--c:#0f7f95"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-window"/></svg><span>窗帘<small data-state>关</small></span></button>
+        <button class="fd-tilebtn" type="button" aria-pressed="true" style="--c:#5856d6"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-drop-fill"/></svg><span>加湿器<small data-state>开</small></span></button>
+      </div>
+    </article>
+  </template>
+  <template id="tpl-chart">
+    <article class="fd-widget fd-widget--m" data-widget="chart" data-fd-context="menu-widget" tabindex="0" aria-label="本周专注时长">
+      <div class="fd-widget__head" style="--c:var(--fd-tint-text)"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chart-bar"/></svg><span>本周专注</span></div>
+      <div class="fd-bars" data-fd-appear role="img" aria-label="周一到周日的专注小时数：2.5、3.2、1.8、4.0、3.7、0.5、0.8">
+        <div class="fd-bars__col" style="--h:62%;--i:0"><div class="fd-bars__bar"></div><span>一</span></div><div class="fd-bars__col" style="--h:80%;--i:1"><div class="fd-bars__bar"></div><span>二</span></div>
+        <div class="fd-bars__col" style="--h:45%;--i:2"><div class="fd-bars__bar"></div><span>三</span></div><div class="fd-bars__col" style="--h:100%;--i:3"><div class="fd-bars__bar"></div><span>四</span></div>
+        <div class="fd-bars__col" aria-current="true" style="--h:92%;--i:4"><div class="fd-bars__bar"></div><span>五</span></div><div class="fd-bars__col" style="--h:12%;--i:5"><div class="fd-bars__bar"></div><span>六</span></div>
+        <div class="fd-bars__col" style="--h:20%;--i:6"><div class="fd-bars__bar"></div><span>日</span></div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

@@ -1,0 +1,516 @@
+/*
+ * 小组件 · 依赖 tokens.css、components.css、patterns.css（圆环、圆形复选框）
+ *
+ * 网格按 iOS 主屏的比例：手机两列，小 = 1×1 正方形，中 = 2×1，大 = 2×2；宽屏四列。
+ * 尺寸由 .fd-widgets 的容器宽度（cqw）算出，所以放进任何宽度的容器都保持正方形。
+ * 颜色走三个变量：--fd-widget-bg、--fd-widget-fg、--fd-widget-label（次要文字）。
+ */
+
+/* ---------- 网格与基础 ---------- */
+.fd-widgets {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--fd-wcols, 2), minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: var(--fd-widget-gap);
+}
+@media (min-width: 40rem) {
+  .fd-widgets { --fd-wcols: 4; }
+}
+
+.fd-widget {
+  --fd-w: calc((100cqw - (var(--fd-wcols, 2) - 1) * var(--fd-widget-gap)) / var(--fd-wcols, 2));
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: var(--fd-widget-pad);
+  border-radius: var(--fd-radius-widget);
+  background: var(--fd-widget-bg, var(--fd-surface));
+  color: var(--fd-widget-fg, var(--fd-text));
+  font-size: var(--fd-size-subhead);
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-align: start;
+  isolation: isolate;
+}
+.fd-widget:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 3px; }
+.fd-widget--s { grid-column: span 1; block-size: var(--fd-w); }
+.fd-widget--m { grid-column: span 2; block-size: var(--fd-w); }
+.fd-widget--l { grid-column: span 2; grid-row: span 2; block-size: calc(2 * var(--fd-w) + var(--fd-widget-gap)); }
+
+/* 整块可点的小组件加 .fd-press；内部有开关、按钮的小组件不要加，否则点内部控件时整块也会缩 */
+.fd-widget p { margin: 0; }
+
+.fd-widget__head {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  min-block-size: 1.25rem;
+  color: var(--c, var(--fd-widget-label, var(--fd-text-2)));
+  font-size: var(--fd-size-footnote);
+  font-weight: 600;
+}
+.fd-widget__head .fd-icon { inline-size: 1rem; block-size: 1rem; }
+.fd-widget__spacer { flex: 1 1 auto; }
+.fd-widget__caption { color: var(--fd-widget-label, var(--fd-text-2)); font-size: var(--fd-size-footnote); line-height: 1.4; }
+/* 超大数字用 300：只此一处例外，其余文字仍是 400/600/700 */
+.fd-widget__big {
+  font-size: 2.75rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.fd-widget__big--sm { font-size: 2rem; }
+.fd-widget__glyph { inline-size: 1.75rem; block-size: 1.75rem; }
+
+/* ---------- 颜色变体 ---------- */
+.fd-widget--sky {
+  --fd-widget-bg: linear-gradient(180deg, #2a72d0 0%, #1a53b2 100%);
+  --fd-widget-fg: #ffffff;
+  --fd-widget-label: #ffffff;
+  --fd-icon-a: #ffd60a;
+  --fd-icon-b: #ffffff;
+}
+.fd-widget--dark {
+  --fd-widget-bg: #1c1c1e;
+  --fd-widget-fg: #f5f5f7;
+  --fd-widget-label: #a1a1a6;
+  --fd-fill: rgb(118 118 128 / 24%);
+  --fd-fill-strong: rgb(255 255 255 / 14%);
+  --fd-separator: rgb(84 84 88 / 60%);
+}
+.fd-widget--music {
+  --fd-widget-bg: linear-gradient(150deg, #6a3dbf 0%, #c0215c 100%);
+  --fd-widget-fg: #ffffff;
+  --fd-widget-label: #ffffff;
+}
+.fd-widget--tint {
+  --fd-widget-bg: var(--fd-tint);
+  --fd-widget-fg: var(--fd-on-tint);
+  --fd-widget-label: var(--fd-on-tint);
+}
+.fd-widget--glass {
+  --fd-widget-bg: var(--fd-glass-bg);
+  -webkit-backdrop-filter: var(--fd-glass-filter);
+  backdrop-filter: var(--fd-glass-filter);
+  box-shadow: var(--fd-glass-edge);
+}
+[data-fd-theme="dark"] .fd-widget--sky {
+  --fd-widget-bg: linear-gradient(180deg, #1d3f78 0%, #11264d 100%);
+}
+@media (prefers-color-scheme: dark) {
+  [data-fd-theme="auto"] .fd-widget--sky {
+    --fd-widget-bg: linear-gradient(180deg, #1d3f78 0%, #11264d 100%);
+  }
+}
+
+/* ---------- 通用小件 ---------- */
+.fd-roundbtn {
+  --c: var(--fd-tint);
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--on, #ffffff);
+  cursor: pointer;
+  transition: scale var(--fd-dur-spring) var(--fd-spring), background-color var(--fd-dur-2) var(--fd-ease-out);
+}
+.fd-roundbtn:active { scale: .9; transition-duration: 90ms; }
+.fd-roundbtn:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
+.fd-roundbtn--sm { inline-size: 2rem; block-size: 2rem; }
+.fd-roundbtn--sm::before { content: ""; position: absolute; inset: -.375rem; border-radius: 50%; }
+.fd-roundbtn--plain { --c: transparent; color: inherit; }
+.fd-roundbtn .fd-icon { inline-size: 55%; block-size: 55%; }
+
+.fd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .125rem .5rem;
+  border-radius: var(--fd-radius-pill);
+  background: var(--c, var(--fd-fill));
+  color: var(--on, var(--fd-text));
+  font-size: var(--fd-size-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 日历 ---------- */
+.fd-cal__day { margin-block-start: .125rem; font-size: 2.5rem; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.fd-cal__events { display: grid; gap: .375rem; margin-block-start: auto; }
+.fd-event { display: flex; align-items: stretch; gap: .375rem; font-size: var(--fd-size-footnote); font-weight: 600; line-height: 1.25; }
+.fd-event::before { content: ""; flex: none; inline-size: .1875rem; border-radius: 99px; background: var(--c, var(--fd-tint)); }
+.fd-event small { display: block; color: var(--fd-text-2); font-size: var(--fd-size-caption); font-weight: 400; }
+
+/* ---------- 活动圆环 ---------- */
+.fd-widget--rings { flex-direction: row; align-items: center; gap: 1rem; }
+.fd-widget--rings .fd-gauge { --size: calc(var(--fd-w) - 2 * var(--fd-widget-pad)); flex: none; }
+.fd-legend { display: grid; gap: .5rem; min-inline-size: 0; }
+/* 标签颜色略向白色提亮：纯红 #fa114f 在深色底上只有 4.26:1，提亮后 ≥4.5:1 */
+.fd-legend__label { display: block; color: color-mix(in srgb, var(--c) 78%, #ffffff); font-size: var(--fd-size-caption); font-weight: 600; line-height: 1.2; }
+.fd-legend__value { display: block; font-size: 1.25rem; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.fd-legend__value small { color: var(--fd-widget-label); font-size: var(--fd-size-caption); font-weight: 400; }
+
+/* ---------- 电量：小号按 2×2 铺满，中号一排四个；设备不足四台时放空环占位 ---------- */
+.fd-battery {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  place-items: center;
+}
+.fd-widget--m .fd-battery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fd-battery__item { display: grid; justify-items: center; gap: .125rem; font-size: var(--fd-size-caption); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.fd-battery .fd-gauge { --size: min(3.5rem, calc(var(--fd-w, 10rem) * .25)); }
+.fd-battery .fd-gauge .fd-icon { inline-size: calc(var(--size) * .42); block-size: calc(var(--size) * .42); color: var(--fd-text-2); }
+
+/* ---------- 计时器 ---------- */
+.fd-widget--timer .fd-widget__head { justify-content: space-between; }
+.fd-widget--timer .fd-gauge { --size: 5.25rem; margin: auto; }
+.fd-timer__time { position: relative; font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- 音乐 ---------- */
+.fd-music__top { display: flex; align-items: center; gap: var(--fd-space-3); min-inline-size: 0; }
+.fd-music__art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: .75rem;
+  background: linear-gradient(135deg, #ffb36b, #ff5e7e);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+}
+.fd-music__art .fd-icon { inline-size: 1.75rem; block-size: 1.75rem; }
+.fd-music__meta { min-inline-size: 0; }
+.fd-music__title, .fd-music__artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-music__title { font-size: var(--fd-size-body); font-weight: 600; }
+.fd-music__artist { font-size: var(--fd-size-subhead); }
+.fd-music__bar {
+  --p: 0%;
+  block-size: .25rem;
+  margin-block-start: auto;
+  border-radius: 99px;
+  background: linear-gradient(to right, #ffffff var(--p), rgb(255 255 255 / 32%) var(--p));
+}
+.fd-music__controls { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-block-start: .25rem; }
+.fd-music__controls button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin-block: -.375rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  cursor: pointer;
+  transition: scale var(--fd-dur-spring) var(--fd-spring);
+}
+.fd-music__controls button:active { scale: .88; transition-duration: 90ms; }
+.fd-music__controls button:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; border-radius: 50%; }
+.fd-music__controls .fd-icon { inline-size: 1.5rem; block-size: 1.5rem; }
+.fd-music__controls .fd-music__play .fd-icon { inline-size: 2rem; block-size: 2rem; }
+
+/* ---------- 提醒事项 ---------- */
+.fd-rem__head { display: flex; align-items: flex-start; justify-content: space-between; }
+.fd-rem__badge {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--fd-tint);
+  color: var(--fd-on-tint);
+}
+.fd-rem__badge .fd-icon { inline-size: 1rem; block-size: 1rem; }
+.fd-rem__label { margin-block-start: .5rem; color: var(--fd-tint-text); font-size: var(--fd-size-subhead); font-weight: 600; }
+.fd-rem__count { font-size: 2.5rem; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+.fd-rem__list { display: grid; margin-block-start: .5rem; }
+.fd-rem__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-block-size: 2.75rem;
+  font-size: var(--fd-size-body);
+  transition: color var(--fd-dur-3) var(--fd-ease-out);
+}
+.fd-rem__item + .fd-rem__item::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 1.5rem 0;
+  block-size: var(--fd-hairline);
+  background: var(--fd-separator);
+}
+.fd-rem__item:has(input:checked) { color: var(--fd-text-2); }
+.fd-rem__item > .fd-check + * { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- 股票与迷你折线 ---------- */
+.fd-stock__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--fd-space-2); }
+.fd-stock__symbol { font-size: var(--fd-size-body); font-weight: 600; }
+.fd-stock__name { color: var(--fd-widget-label); font-size: var(--fd-size-footnote); }
+.fd-stock__price { font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fd-stock__change { color: var(--c); font-size: var(--fd-size-footnote); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fd-spark { display: block; inline-size: 100%; block-size: 3.25rem; margin-block-start: auto; overflow: visible; }
+.fd-spark__line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.2s var(--fd-ease-out);
+}
+.fd-spark__area { fill: var(--c); fill-opacity: .16; stroke: none; opacity: 0; transition: opacity .8s .5s var(--fd-ease-out); }
+.is-in .fd-spark__line { stroke-dashoffset: 0; }
+.is-in .fd-spark__area { opacity: 1; }
+@media (scripting: none) {
+  .fd-spark__line { stroke-dashoffset: 0; }
+  .fd-spark__area { opacity: 1; }
+}
+
+/* ---------- 智能家居开关 ---------- */
+.fd-home { flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: .5rem; margin-block-start: .5rem; }
+.fd-tilebtn {
+  --c: var(--fd-tint);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding: 0 .625rem;
+  border: 0;
+  border-radius: .875rem;
+  background: var(--fd-fill);
+  color: var(--fd-text);
+  font: inherit;
+  font-size: var(--fd-size-footnote);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--fd-dur-2) var(--fd-ease-out), color var(--fd-dur-2) var(--fd-ease-out), scale var(--fd-dur-spring) var(--fd-spring);
+}
+.fd-tilebtn .fd-icon { inline-size: 1.375rem; block-size: 1.375rem; }
+.fd-tilebtn small { display: block; font-size: var(--fd-size-caption); font-weight: 400; }
+.fd-tilebtn[aria-pressed="true"] { background: var(--c); color: var(--on, #ffffff); }
+.fd-tilebtn:active { scale: .95; transition-duration: 90ms; }
+.fd-tilebtn:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
+
+/* ---------- 柱状图 ---------- */
+.fd-bars { flex: 1 1 auto; display: flex; align-items: flex-end; gap: .375rem; margin-block-start: .625rem; }
+.fd-bars__col { flex: 1 1 0; display: grid; justify-items: stretch; align-content: end; gap: .25rem; block-size: 100%; min-inline-size: 0; text-align: center; font-size: var(--fd-size-caption); color: var(--fd-text-2); }
+.fd-bars__bar {
+  block-size: var(--h, 50%);
+  border-radius: .375rem .375rem .25rem .25rem;
+  background: color-mix(in srgb, var(--fd-tint) 32%, transparent);
+  transform-origin: 50% 100%;
+  scale: 1 0;
+  transition: scale 800ms calc(var(--i, 0) * 50ms) var(--fd-spring-bouncy);
+}
+.fd-bars__col[aria-current="true"] .fd-bars__bar { background: var(--fd-tint); }
+.fd-bars__col[aria-current="true"] { color: var(--fd-text); font-weight: 600; }
+.is-in .fd-bars__bar { scale: 1 1; }
+@media (scripting: none) {
+  .fd-bars__bar { scale: 1 1; }
+}
+
+/* ---------- 编辑模式：摆动、删除角标、拖动 ---------- */
+@keyframes fd-wiggle {
+  0%, 100% { rotate: calc(var(--wig, .9deg) * -1); }
+  50% { rotate: var(--wig, .9deg); }
+}
+.fd-widgets[data-editing] > .fd-widget {
+  animation: fd-wiggle .3s ease-in-out infinite;
+  cursor: grab;
+  touch-action: none;
+}
+.fd-widgets[data-editing] > .fd-widget:nth-child(2n) { animation-duration: .34s; animation-delay: -.12s; }
+.fd-widgets[data-editing] > .fd-widget:nth-child(3n) { animation-duration: .28s; animation-delay: -.2s; }
+.fd-widgets[data-editing] > .fd-widget--m,
+.fd-widgets[data-editing] > .fd-widget--l { --wig: .45deg; }
+.fd-widgets[data-editing] > .fd-widget > :not(.fd-widget__remove) { pointer-events: none; }
+.fd-widget.is-dragging {
+  z-index: 5;
+  scale: 1.05;
+  animation: none;
+  box-shadow: var(--fd-lift-shadow);
+  cursor: grabbing;
+}
+.fd-widget__remove {
+  position: absolute;
+  inset-block-start: -.625rem;
+  inset-inline-start: -.625rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  padding: 0;
+  border: 2px solid var(--fd-page);
+  border-radius: 50%;
+  background: var(--fd-text-2);
+  color: #ffffff;
+  cursor: pointer;
+  scale: 0;
+  pointer-events: none;
+  visibility: hidden; /* 不在编辑时：不进焦点顺序，读屏也不念 */
+  transition: scale var(--fd-dur-spring) var(--fd-spring), visibility 0s linear var(--fd-dur-spring);
+}
+.fd-widget__remove::before { content: ""; position: absolute; inset: -.5rem; }
+.fd-widget__remove .fd-icon { inline-size: .9rem; block-size: .9rem; stroke-width: 2.6; }
+.fd-widgets[data-editing] .fd-widget__remove { scale: 1; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+.fd-widget__remove:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
+
+/* ---------- 壁纸 ---------- */
+.fd-wallpaper {
+  --wp-1: #bcd5f2;
+  --wp-2: #f4d6c6;
+  --wp-3: #cfe7dc;
+  background:
+    radial-gradient(90% 60% at 10% 0%, var(--wp-1) 0%, transparent 62%),
+    radial-gradient(70% 55% at 100% 25%, var(--wp-2) 0%, transparent 64%),
+    radial-gradient(90% 60% at 40% 100%, var(--wp-3) 0%, transparent 66%),
+    #e9edf4;
+}
+[data-fd-theme="dark"] .fd-wallpaper { --wp-1: #1f3a5f; --wp-2: #4a2f45; --wp-3: #173a39; background-color: #0d1016; }
+@media (prefers-color-scheme: dark) {
+  [data-fd-theme="auto"] .fd-wallpaper { --wp-1: #1f3a5f; --wp-2: #4a2f45; --wp-3: #173a39; background-color: #0d1016; }
+}
+
+/* ---------- 控制中心 ----------
+ * 和 iOS 一样不随亮暗主题：壁纸压暗，磁贴半透明，图标白色。
+ * 放了 .fd-cc 的 .fd-wallpaper 自动压暗；interactions.js 会让标签栏一起变深。 */
+.fd-wallpaper:has(.fd-cc) {
+  color-scheme: dark;
+  background:
+    linear-gradient(rgb(0 0 0 / 24%), rgb(0 0 0 / 24%)),
+    radial-gradient(90% 60% at 10% 0%, #5a7bb5 0%, transparent 62%),
+    radial-gradient(70% 55% at 100% 25%, #a4647a 0%, transparent 64%),
+    radial-gradient(90% 60% at 40% 100%, #2c7470 0%, transparent 66%),
+    #20242f;
+}
+/* 压暗页上的其他文字和分组换成同一种材质；嵌在页面里的弹层不受影响 */
+.fd-wallpaper:has(.fd-cc) > :not(dialog) {
+  --fd-text: #ffffff;
+  --fd-text-2: rgb(235 235 245 / 76%);
+  --fd-surface: rgb(255 255 255 / 14%);
+  --fd-surface-2: rgb(255 255 255 / 10%);
+  --fd-fill: rgb(255 255 255 / 12%);
+  --fd-fill-strong: rgb(255 255 255 / 20%);
+  --fd-separator: rgb(255 255 255 / 18%);
+  --fd-focus: #ffffff;
+  color: #ffffff;
+}
+[data-fd-chrome="dim"] .fd-tabbar {
+  --fd-bar-bg: rgb(22 22 26 / 80%);
+  --fd-glass-bg: rgb(44 44 46 / 62%);
+  --fd-separator: rgb(255 255 255 / 16%);
+  --fd-text: #ffffff;
+  --fd-text-2: rgb(235 235 245 / 65%);
+  --fd-fill: rgb(255 255 255 / 14%);
+  --fd-tint-text: color-mix(in srgb, var(--fd-tint) 62%, #ffffff); /* 沿用应用的强调色，提亮到深色底可读 */
+  color-scheme: dark;
+}
+
+/* 单独放在浅色页面上时用深色磁贴，白色内容照样看得清 */
+.fd-cc { --fd-cc-tile: rgb(24 24 28 / 62%); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; gap: .75rem; }
+.fd-wallpaper .fd-cc { --fd-cc-tile: rgb(255 255 255 / 14%); }
+.fd-cc > * { min-inline-size: 0; }
+.fd-cc__tile {
+  box-sizing: border-box;
+  display: grid;
+  border-radius: 1.5rem;
+  background: var(--fd-cc-tile);
+  -webkit-backdrop-filter: saturate(160%) blur(24px);
+  backdrop-filter: saturate(160%) blur(24px);
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / 12%);
+  color: #ffffff;
+}
+.fd-cc__tile--2x2 { grid-column: span 2; grid-row: span 2; aspect-ratio: 1; }
+.fd-cc__tile--2x1 { grid-column: span 2; }
+.fd-cc__tile--1x2 { grid-row: span 2; }
+.fd-cc__tile--1x1 { aspect-ratio: 1; }
+.fd-cc__cluster { grid-template-columns: 1fr 1fr; place-items: center; padding: .75rem; gap: .5rem; }
+.fd-cc__round {
+  --c: var(--fd-tint);
+  display: grid;
+  place-items: center;
+  inline-size: min(3.5rem, 100%); /* 窄屏时随格子缩小，不把模块撑高 */
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color var(--fd-dur-2) var(--fd-ease-out), color var(--fd-dur-2) var(--fd-ease-out), scale var(--fd-dur-spring) var(--fd-spring);
+}
+.fd-cc__round[aria-pressed="true"] { background: var(--c); color: var(--on, #ffffff); } /* --c 是打开时的填充色 */
+.fd-cc__round:active { scale: .9; transition-duration: 90ms; }
+.fd-cc__round:focus-visible,
+.fd-cc__button:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
+.fd-cc__round .fd-icon { inline-size: 1.5rem; block-size: 1.5rem; }
+.fd-cc__button {
+  --c: var(--fd-tint);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: .25rem;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fd-size-footnote);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--fd-dur-2) var(--fd-ease-out), color var(--fd-dur-2) var(--fd-ease-out), scale var(--fd-dur-spring) var(--fd-spring);
+}
+/* 打开时整块变白、图标上色、文字保持深色，和 iOS 一样；--c 是图标颜色，选深一些的 */
+.fd-cc__button[aria-pressed="true"] { background: #ffffff; color: #1c1c1e; }
+.fd-cc__button[aria-pressed="true"] .fd-icon { color: var(--c); }
+.fd-cc__button:active { scale: .94; transition-duration: 90ms; }
+.fd-cc__button .fd-icon { inline-size: 1.75rem; block-size: 1.75rem; }
+/* 竖向滑块自己就是磁贴：轨道和磁贴同一种材质，填充是白色 */
+.fd-cc__tile:has(> .fd-vslider) { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.fd-cc__tile > .fd-vslider {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--fd-cc-tile);
+  -webkit-backdrop-filter: saturate(160%) blur(24px);
+  backdrop-filter: saturate(160%) blur(24px);
+}
+.fd-cc .fd-vslider__icon { color: #ffffff; }
+.fd-cc .fd-vslider__fill .fd-vslider__icon { color: #3a3a3c; }
+
+/* ---------- 偏好兜底 ---------- */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .fd-cc, .fd-wallpaper .fd-cc { --fd-cc-tile: #3a3a3e; }
+  [data-fd-chrome="dim"] .fd-tabbar { --fd-bar-bg: #16161a; --fd-glass-bg: #2c2c2e; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-widgets[data-editing] > .fd-widget { animation: none; outline: 1.5px dashed var(--fd-control-border); outline-offset: 3px; }
+  .fd-spark__line, .fd-spark__area { transition: none; }
+  .fd-bars__bar { transition: none; }
+  .fd-widget.is-dragging { scale: 1; }
+}
+@media (forced-colors: active) {
+  .fd-widget, .fd-cc__tile { border: 1px solid CanvasText; }
+}

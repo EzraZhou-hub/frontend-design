@@ -1,0 +1,251 @@
+/* 演示应用 · 只放页面自己的布局；颜色、圆角、动效全部取自 ../starter 里的变量 */
+
+/* 应用模式：文档本身不滚动，每个页面自己滚动 */
+html, body { block-size: 100%; margin: 0; overflow: hidden; }
+body { overscroll-behavior: none; }
+
+/* ---------- 今天 ---------- */
+#widgets { margin-block-start: var(--fd-space-6); }
+.today-hint { margin: var(--fd-space-6) 0 0; text-align: center; }
+.fd-widget--timer .fd-ring__bar { transition-duration: 1s; transition-timing-function: linear; }
+
+.fd-rem__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fd-rem__head > span:first-child { display: block; }
+.fd-rem__head:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 4px; border-radius: .5rem; }
+
+/* 灵动岛展开内容 */
+.island-label { margin: 0; color: #ff9f0a; font-size: var(--fd-size-footnote); font-weight: 600; }
+.island-time { margin: .125rem 0 0; font-size: 2.25rem; font-weight: 300; line-height: 1.1; }
+.island-actions { position: absolute; inset-block-end: 1rem; inset-inline-end: 1.125rem; display: flex; gap: .5rem; }
+
+/* ---------- 天气详情 ---------- */
+.weather-now { padding: .25rem 0 0; text-align: center; }
+.weather-now__temp { margin: 0; font-size: 4.5rem; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.weather-now__text { margin: .25rem 0; font-size: var(--fd-size-title3); font-weight: 600; }
+.weather-now p:last-child { margin: 0; font-size: var(--fd-size-subhead); }
+.fd-hourly { display: flex; gap: 1.25rem; padding: .875rem 1rem; overflow-x: auto; scrollbar-width: none; }
+.fd-hourly::-webkit-scrollbar { display: none; }
+.fd-hourly > div { display: grid; flex: none; justify-items: center; gap: .5rem; min-inline-size: 2.5rem; font-variant-numeric: tabular-nums; }
+.fd-forecast__day { flex: none; inline-size: 2.75rem; }
+.fd-forecast__t { flex: none; inline-size: 2.25rem; color: var(--fd-text-2); text-align: end; }
+.fd-forecast__t:last-child { color: var(--fd-text); }
+.fd-forecast__bar { position: relative; flex: 1 1 auto; block-size: .25rem; border-radius: 99px; background: var(--fd-fill-strong); }
+.fd-forecast__bar > i { position: absolute; inset-block: 0; inset-inline: var(--l) var(--r); border-radius: 99px; background: linear-gradient(90deg, #30b0c7, #ff9500); }
+
+/* ---------- 活动详情 ---------- */
+.act-hero { display: grid; place-items: center; padding: .75rem 0 1.5rem; }
+.act-dot { flex: none; inline-size: .75rem; block-size: .75rem; border-radius: 50%; background: var(--c); }
+.act-metrics .fd-row__copy p { margin: 0; color: var(--fd-text-2); font-size: var(--fd-size-footnote); }
+
+/* ---------- 行情详情：可拖动查看每个时间点 ---------- */
+.stock-price { margin: .25rem 0 0; font-size: 2.5rem; font-weight: 600; line-height: 1.1; }
+.stock-change { margin: .25rem 0 1.25rem; color: var(--c); font-size: var(--fd-size-subhead); font-weight: 600; }
+.fd-chart { position: relative; block-size: 11rem; margin-block-end: 1rem; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.fd-chart__svg { block-size: 100%; margin: 0; }
+.fd-chart__rule { position: absolute; inset-block: 0; inset-inline-start: var(--x, 100%); inline-size: 1px; background: var(--fd-text-3); pointer-events: none; }
+.fd-chart__rule[hidden] { display: none; }
+.fd-chart__dot {
+  position: absolute;
+  inset-block-start: var(--y, 0);
+  inset-inline-start: 0;
+  inline-size: .875rem;
+  block-size: .875rem;
+  translate: -50% -50%;
+  border: 2px solid var(--fd-sheet-bg);
+  border-radius: 50%;
+  background: var(--c);
+}
+.fd-chart__tip {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  translate: var(--tx, -50%) 0;
+  padding: .125rem .5rem;
+  border-radius: .5rem;
+  background: var(--fd-fill-strong);
+  font-size: var(--fd-size-footnote);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.stock-range { margin-block-start: .25rem; }
+
+/* ---------- 收件箱 ---------- */
+.inbox-search { margin-block-start: var(--fd-space-4); }
+.mail-list { margin-block-start: var(--fd-space-4); }
+.mail-list[data-filter="unread"] .fd-swipe:not([data-unread]) { display: none; }
+.mail-list[data-filter="flagged"] .fd-swipe:not([data-flagged]) { display: none; }
+.fd-mail {
+  --fd-row-inset: 4.5rem;
+  display: grid;
+  grid-template-columns: .625rem auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0 .625rem;
+  inline-size: 100%;
+  padding: .75rem var(--fd-row-pad-x) .75rem .75rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--fd-surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--fd-dur-3) var(--fd-ease-out);
+}
+@media (hover: hover) { .fd-mail:hover { background: var(--fd-hover); } }
+.fd-mail:active { background: var(--fd-pressed); transition-duration: 0s; }
+.fd-mail:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: -2px; }
+.fd-mail .fd-avatar { margin-block-start: .125rem; }
+.fd-mail__dot {
+  inline-size: .625rem;
+  block-size: .625rem;
+  margin-block-start: .4375rem;
+  border-radius: 50%;
+  background: var(--fd-tint);
+  opacity: 0;
+  transition: opacity var(--fd-dur-2) var(--fd-ease-out);
+}
+[data-unread] .fd-mail__dot { opacity: 1; }
+.fd-mail__body { display: grid; gap: .125rem; min-inline-size: 0; }
+.fd-mail__head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.fd-mail__from { font-size: var(--fd-size-body); font-weight: 600; }
+.fd-mail__meta { display: inline-flex; flex: none; align-items: center; gap: .25rem; color: var(--fd-text-2); font-size: var(--fd-size-footnote); }
+.fd-mail__flag { display: none; color: #ff9500; }
+.fd-mail__flag .fd-icon { inline-size: .875rem; block-size: .875rem; }
+[data-flagged] .fd-mail__flag { display: inline-flex; }
+.fd-mail__subject { overflow: hidden; font-size: var(--fd-size-subhead); text-overflow: ellipsis; white-space: nowrap; }
+.fd-mail__preview {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--fd-text-2);
+  font-size: var(--fd-size-subhead);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.mail-detail { padding-block-start: var(--fd-space-2); }
+.mail-detail__head { display: flex; align-items: center; gap: var(--fd-space-3); margin-block-end: var(--fd-space-4); }
+.mail-detail__from { margin: 0; font-size: var(--fd-size-body); font-weight: 600; }
+.mail-detail__to { margin: 0; }
+.mail-detail .fd-title2 { margin-block-end: var(--fd-space-4); }
+.mail-detail__body p { margin: 0 0 1em; }
+
+/* 底部工具栏：贴在页面底部，材质背景；页面内容不够高时也留在最下面 */
+.fd-screen:has(> .fd-toolbar) { display: flex; flex-direction: column; padding-block-end: 0; }
+.fd-screen:has(> .fd-toolbar) > .fd-screen__inner { flex: 1 1 auto; inline-size: 100%; }
+.fd-toolbar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-around;
+  margin-block-start: auto;
+  padding: .25rem max(.5rem, env(safe-area-inset-right)) max(.25rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
+  background: var(--fd-bar-bg);
+  -webkit-backdrop-filter: var(--fd-bar-filter);
+  backdrop-filter: var(--fd-bar-filter);
+  box-shadow: 0 calc(-1 * var(--fd-hairline)) 0 var(--fd-separator);
+}
+.fd-toolbar .fd-bar-button[aria-pressed="true"] { color: #c93400; }
+.fd-toolbar .fd-icon { inline-size: 1.5rem; block-size: 1.5rem; }
+/* iOS 26 外观下，工具栏和标签栏一样浮成胶囊 */
+[data-fd-look="ios26"] .fd-toolbar {
+  inset-block-end: var(--fd-float-inset);
+  margin-inline: max(1.3125rem, calc(50% - 12.5rem));
+  margin-block-end: var(--fd-float-inset);
+  padding: .25rem .5rem;
+  border-radius: var(--fd-radius-pill);
+  background: var(--fd-glass-bg);
+  -webkit-backdrop-filter: var(--fd-glass-filter);
+  backdrop-filter: var(--fd-glass-filter);
+  box-shadow: var(--fd-glass-edge), var(--fd-shadow-2);
+}
+
+.compose-label { flex: none; inline-size: 4.5rem; color: var(--fd-text-2); font-weight: 400; }
+.fd-row > .fd-input + .fd-bar-button { flex: none; }
+
+/* ---------- 控制 ---------- */
+.control { padding-block-start: max(var(--fd-space-8), calc(env(safe-area-inset-top) + var(--fd-space-4))); }
+/* 控制页的壁纸是压暗的，这里的主色就是白色 */
+.cc-hint { margin: var(--fd-space-4) 0 0; color: var(--fd-text); text-align: center; }
+.cc-media {
+  --a: #6a3dbf;
+  --b: #c0215c;
+  align-content: space-between;
+  padding: .875rem;
+}
+.cc-media__head { display: flex; align-items: center; gap: .5rem; min-inline-size: 0; }
+/* 专辑封面：颜色跟着曲目走（app.js 改 --a、--b） */
+.cc-media__art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  aspect-ratio: 1;
+  border-radius: .5rem;
+  background: linear-gradient(150deg, var(--a), var(--b));
+  transition: background .6s var(--fd-ease-out);
+}
+.cc-media__art .fd-icon { inline-size: 1.125rem; block-size: 1.125rem; }
+.cc-media__meta { min-inline-size: 0; }
+.cc-media__title,
+.cc-media__artist { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-media__title { font-size: var(--fd-size-body); font-weight: 600; }
+.cc-media__artist { font-size: var(--fd-size-subhead); }
+.cc-media__controls { display: flex; align-items: center; justify-content: space-between; }
+.cc-media__controls button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin-inline: -.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  cursor: pointer;
+  transition: scale var(--fd-dur-spring) var(--fd-spring);
+}
+.cc-media__controls button:active { scale: .88; transition-duration: 90ms; }
+.cc-media__controls button:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; border-radius: 50%; }
+.cc-media__controls .fd-icon { inline-size: 1.25rem; block-size: 1.25rem; }
+.cc-media__controls .cc-media__play .fd-icon { inline-size: 1.75rem; block-size: 1.75rem; }
+/* 2×1 的宽磁贴：图标和文字并排 */
+.cc-wide { grid-auto-flow: column; justify-content: center; gap: .5rem; }
+.cc-wide .fd-icon { inline-size: 1.5rem; block-size: 1.5rem; }
+.fd-cc__tile--2x1 { min-block-size: 3.5rem; }
+
+/* ---------- 设置里的强调色选择 ---------- */
+.tint-picker { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .625rem; padding: .25rem; }
+.tint-dot { position: relative; inline-size: 1.375rem; block-size: 1.375rem; border-radius: 50%; background: var(--dot); transition: box-shadow var(--fd-dur-2) var(--fd-ease-out); }
+.tint-dot input {
+  position: absolute;
+  inset-block-start: -.6875rem;
+  inset-inline-start: -.3125rem;
+  z-index: 1;
+  inline-size: calc(100% + .625rem);
+  block-size: calc(100% + 1.375rem);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tint-dot:has(input:checked) { box-shadow: 0 0 0 2px var(--fd-surface), 0 0 0 4px var(--dot); }
+.tint-dot:has(input:focus-visible) { outline: 2px solid var(--fd-focus); outline-offset: 6px; }
+
+/* 宽屏：内容列更宽，小组件按四列排 */
+@media (min-width: 48rem) {
+  .fd-screen__inner { --fd-content-max: 44rem; }
+}

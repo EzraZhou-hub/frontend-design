@@ -1,0 +1,136 @@
+<!doctype html>
+<!--
+  应用模式模板：全屏、分标签页、每个标签页有自己的页面栈，带底部弹层和菜单。
+  适合像 App 一样使用的界面：首页仪表盘、收件箱、控制面板、设置。
+  用法：把 assets/starter 的全部文件复制到项目里（tokens/components/patterns/widgets/ios26.css、icons/components/interactions.js、
+  manifest.webmanifest、app-icons/），复制本文件改名，把写着「替换」的注释处换成真实内容。完整可运行的示例见 assets/app-demo/。
+  应用模式下文档本身不滚动，每个 .fd-screen 自己滚动，所以要给 html、body 设 overflow:hidden。
+  iOS 26 外观（可选，默认不开）：用户要时在 <html> 上加 data-fd-look="ios26"；ios26.css 没有这个属性时不起任何作用。
+  添加到主屏幕：用技能目录的 scripts/make-icons.mjs 换成自己的图标，改 manifest.webmanifest 里的名称；
+  入口页不叫 index.html 时，把 start_url 改成它的文件名。
+-->
+<html lang="zh-CN" data-fd-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="应用名称">
+  <title>应用名称（请替换）</title>
+  <link rel="apple-touch-icon" href="app-icons/apple-touch-icon.png">
+  <link rel="icon" href="app-icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="patterns.css">
+  <link rel="stylesheet" href="widgets.css">
+  <link rel="stylesheet" href="ios26.css">
+  <script src="icons.js"></script>
+  <script src="components.js" defer></script>
+  <script src="interactions.js" defer></script>
+  <style>
+    html, body { block-size: 100%; margin: 0; overflow: hidden; }
+    body { overscroll-behavior: none; }
+  </style>
+</head>
+<body>
+  <!-- data-fd-presenter：底部弹层升到最大高度时，这个元素会后退并露出一条边 -->
+  <div class="fd-app" data-fd-presenter>
+
+    <!-- 标签页 1：aria-labelledby 指向标签栏里对应的按钮 -->
+    <section class="fd-panel is-active" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+      <div class="fd-stack" data-fd-stack>
+        <!-- 根页面：data-title 会成为下一页返回按钮上的文字 -->
+        <div class="fd-screen" data-root data-title="首页">
+          <header class="fd-navbar" data-fd-navbar="home-title">
+            <div class="fd-navbar__bar">
+              <div class="fd-navbar__leading"></div>
+              <p class="fd-navbar__title" aria-hidden="true">首页</p>
+              <div class="fd-navbar__trailing">
+                <!-- 下拉菜单：data-fd-menu 指向下面的 .fd-menu -->
+                <button class="fd-bar-button" type="button" aria-label="更多" aria-haspopup="menu" aria-expanded="false" data-fd-menu="menu-home"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-ellipsis-circle"/></svg></button>
+              </div>
+            </div>
+          </header>
+          <div class="fd-screen__inner">
+            <header class="fd-page-header"><h1 class="fd-large-title" id="home-title">首页</h1></header>
+            <section class="fd-section">
+              <div class="fd-group">
+                <!-- 推入下一页：data-fd-push 填目标页面的 id -->
+                <button class="fd-row fd-row--link" type="button" data-fd-push="screen-detail">
+                  <span class="fd-row__copy">进入详情</span>
+                  <svg class="fd-row__chevron" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <!-- 打开底部弹层：data-fd-sheet-open 填 dialog 的 id -->
+                <button class="fd-row fd-row--link" type="button" data-fd-sheet-open="sheet-new"><span class="fd-row__copy">新建</span></button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 被推入的页面：data-hide-tabbar 会在它出现时收起标签栏 -->
+        <div class="fd-screen" id="screen-detail" data-title="详情" data-hide-tabbar>
+          <header class="fd-navbar" data-fd-navbar="detail-title">
+            <div class="fd-navbar__bar">
+              <div class="fd-navbar__leading">
+                <button class="fd-navbar__back" type="button" data-fd-pop><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-left"/></svg><span class="fd-navbar__back-label">首页</span></button>
+              </div>
+              <p class="fd-navbar__title" aria-hidden="true">详情</p>
+              <div class="fd-navbar__trailing"></div>
+            </div>
+          </header>
+          <div class="fd-screen__inner">
+            <header class="fd-page-header"><h1 class="fd-large-title" id="detail-title">详情</h1></header>
+            <p class="fd-prose">在屏幕左边缘向右滑动可以返回。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 标签页 2：不是当前页的面板会自动 inert 并隐藏，但保留各自的滚动位置 -->
+    <section class="fd-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
+      <div class="fd-stack" data-fd-stack>
+        <div class="fd-screen" data-root data-title="设置">
+          <header class="fd-navbar" data-fd-navbar="settings-title"><div class="fd-navbar__bar"><div class="fd-navbar__leading"></div><p class="fd-navbar__title" aria-hidden="true">设置</p><div class="fd-navbar__trailing"></div></div></header>
+          <div class="fd-screen__inner"><header class="fd-page-header"><h1 class="fd-large-title" id="settings-title">设置</h1></header></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 标签栏：每个标签放一个线性图标和一个实心图标，选中时自动切换 -->
+    <nav class="fd-tabbar" data-fd-tabs aria-label="主要导航">
+      <button class="fd-tabbar__item" role="tab" id="tab-home" aria-selected="true" aria-controls="panel-home" type="button"><svg class="fd-icon fd-icon--off" aria-hidden="true"><use href="#fd-i-house"/></svg><svg class="fd-icon fd-icon--on" aria-hidden="true"><use href="#fd-i-house-fill"/></svg><span>首页</span></button>
+      <button class="fd-tabbar__item" role="tab" id="tab-settings" aria-selected="false" aria-controls="panel-settings" type="button"><svg class="fd-icon fd-icon--off" aria-hidden="true"><use href="#fd-i-gear"/></svg><svg class="fd-icon fd-icon--on" aria-hidden="true"><use href="#fd-i-gear-fill"/></svg><span>设置</span></button>
+    </nav>
+  </div>
+
+  <!-- 菜单：必须带 popover 属性（没有 JS 时它是隐藏的）。选择后会触发 fd:menu-select 事件，detail.value 取 data-value -->
+  <div class="fd-menu" id="menu-home" popover="manual" aria-label="首页">
+    <button class="fd-menu__item" role="menuitem" data-value="refresh" type="button">刷新 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-arrow-clockwise"/></svg></button>
+    <hr class="fd-menu__sep" role="separator">
+    <button class="fd-menu__item fd-menu__item--danger" role="menuitem" data-value="clear" type="button">清空 <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-trash"/></svg></button>
+  </div>
+
+  <!-- 底部弹层：data-detents 指定停靠高度（medium 约半屏，large 满屏）；宽屏会变成居中的表单面板 -->
+  <dialog class="fd-sheet" id="sheet-new" data-fd-sheet data-detents="medium large" aria-labelledby="sheet-new-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header">
+      <button class="fd-bar-button" type="button" data-fd-sheet-close>取消</button>
+      <h2 class="fd-sheet__title" id="sheet-new-title">新建</h2>
+      <button class="fd-bar-button fd-bar-button--bold" type="button" data-fd-sheet-close="done">完成</button>
+    </header>
+    <div class="fd-sheet__body">
+      <div class="fd-group"><div class="fd-row"><label class="fd-visually-hidden" for="new-title">标题</label><input class="fd-input" id="new-title" placeholder="标题"></div></div>
+    </div>
+  </dialog>
+
+  <script>
+    // 把组件事件接到业务上；组件本身的行为都在 interactions.js 里
+    document.addEventListener('fd:menu-select', (e) => console.log('菜单：', e.detail.value));
+    document.addEventListener('fd:sheet-close', (e) => { if (e.detail.value === 'done') FD.banner({ title: '已保存', text: '新条目已创建。', icon: 'checkmark-circle-fill', color: 'var(--fd-green)' }); });
+  </script>
+</body>
+</html>

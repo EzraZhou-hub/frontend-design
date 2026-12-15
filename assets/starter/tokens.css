@@ -132,6 +132,27 @@
 
   --fd-hairline: 1px;
 
+  /* ---------- 弹层、菜单、栏：由现有变量派生，亮暗自动跟随 ---------- */
+  --fd-sheet-bg: var(--fd-page);            /* 底部弹层底色；深色模式换成抬升的 #1C1C1E */
+  --fd-sheet-surface: var(--fd-surface);    /* 弹层内的分组表面；深色模式换成 #2C2C2E */
+  --fd-fill-strong: color-mix(in srgb, var(--fd-text) 14%, transparent);
+  --fd-material-bg: color-mix(in srgb, var(--fd-elevated) 76%, transparent);
+  --fd-material-filter: saturate(180%) blur(30px);
+  --fd-material-edge: 0 0 0 .5px rgb(0 0 0 / 8%), 0 8px 24px rgb(0 0 0 / 12%), 0 24px 64px rgb(0 0 0 / 14%);
+  --fd-lift-shadow: 0 12px 40px rgb(0 0 0 / 28%);
+  --fd-island-bg: #000000;
+  --fd-tabbar-h: 3.0625rem;                 /* 49px，不含安全区 */
+  --fd-radius-sheet: 1.375rem;
+  --fd-radius-widget: 1.375rem;
+  --fd-radius-menu: .875rem;
+  --fd-widget-gap: 1rem;
+  --fd-widget-pad: 1rem;
+  --fd-z-bar: 10;
+  --fd-z-tabbar: 20;
+  --fd-z-island: 60;
+  --fd-dur-push: 520ms;                     /* 页面推入与弹层：配合 --fd-ease-push */
+  --fd-ease-push: cubic-bezier(.32, .72, 0, 1);
+
   /* ---------- 动效 ---------- */
   --fd-dur-1: 100ms;            /* 按压、悬停 */
   --fd-dur-2: 200ms;            /* 状态切换、淡入淡出 */
@@ -260,6 +281,10 @@
   --fd-shadow-thumb: var(--fd-dark-shadow-thumb);
   --fd-glass-bg: var(--fd-dark-glass-bg);
   --fd-glass-edge: var(--fd-dark-glass-edge);
+  --fd-sheet-bg: var(--fd-surface);
+  --fd-sheet-surface: var(--fd-elevated);
+  --fd-material-edge: 0 0 0 .5px rgb(255 255 255 / 12%), 0 12px 40px rgb(0 0 0 / 55%);
+  --fd-lift-shadow: 0 12px 40px rgb(0 0 0 / 60%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -304,6 +329,10 @@
     --fd-shadow-thumb: var(--fd-dark-shadow-thumb);
     --fd-glass-bg: var(--fd-dark-glass-bg);
     --fd-glass-edge: var(--fd-dark-glass-edge);
+    --fd-sheet-bg: var(--fd-surface);
+    --fd-sheet-surface: var(--fd-elevated);
+    --fd-material-edge: 0 0 0 .5px rgb(255 255 255 / 12%), 0 12px 40px rgb(0 0 0 / 55%);
+    --fd-lift-shadow: 0 12px 40px rgb(0 0 0 / 60%);
   }
 }
 
@@ -344,6 +373,10 @@
     --fd-separator: var(--fd-control-border);
     --fd-text-3: var(--fd-text-2);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fd-theme] { --fd-dur-push: 1ms; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

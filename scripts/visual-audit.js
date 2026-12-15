@@ -3,7 +3,8 @@
  *
  * 在浏览器里对当前页面运行，返回一个可序列化的对象：
  *   summary —— 超出建议的项目，一条一句
- *   counts  —— 字号、字重、字族、圆角、阴影、文字颜色、高饱和色块面积、粗体占比的统计
+ *   counts  —— 字号、字重、字族、圆角、阴影、文字颜色、高饱和色块面积、粗体占比的统计；
+ *              页面有 3 个以上小组件时，小组件按单个统计（counts.widgets），整屏统计不含它们
  *   issues  —— 低对比文字、过小的点击目标、重复边界、卡片套卡片、中文排版问题、过长的行、横向溢出
  *
  * 用法
@@ -147,11 +148,22 @@
     return { h, s, l };
   }
 
-  // 元素背后实际的颜色：从根往下合成；不透明底色会盖住下面的一切，图片、渐变和背景模糊记为不确定
+  // 渐变底：取出所有色标，文字对比度按最差的一个色标算；带图片的渐变无法判断
+  function gradientColors(image) {
+    if (!/gradient\(/.test(image) || /url\(/.test(image)) return null;
+    const found = image.match(/(?:rgba?|color|oklab|oklch)\([^)]*\)/g);
+    if (!found) return null;
+    const colors = found.map(parseColor).filter((c) => c && c.a >= 0.5);
+    return colors.length ? colors : null;
+  }
+
+  // 元素背后实际的颜色：从根往下合成；不透明底色会盖住下面的一切。
+  // 纯色渐变按色标逐个检查（spread）；图片和背景模糊（玻璃）无法判断，记为不确定
   function backdropOf(el) {
     const chain = [];
     for (let node = el; node; node = node.parentElement) chain.unshift(node);
     let color = { r: 255, g: 255, b: 255, a: 1 };
+    let spread = null;
     let uncertain = false;
     for (const node of chain) {
       const style = css(node);
@@ -160,11 +172,20 @@
       else if (bg.a >= 1) {
         color = bg;
         uncertain = false;
+        spread = null;
       } else if (bg.a > 0) color = over(bg, color);
+      if (style.backgroundImage !== "none") {
+        const g = gradientColors(style.backgroundImage);
+        if (g) {
+          spread = g;
+          color = g[0];
+          uncertain = false;
+        } else uncertain = true;
+      }
       const filter = style.backdropFilter || style.webkitBackdropFilter || "none";
-      if (style.backgroundImage !== "none" || filter !== "none") uncertain = true;
+      if (filter !== "none") uncertain = true;
     }
-    return { color, uncertain };
+    return { color, uncertain, spread };
   }
 
   const opacityOf = (el) => {
@@ -237,6 +258,11 @@
     horizontalOverflow: bucket(),
   };
 
+  // 小组件仪表盘：整屏会有很多字号和颜色，这是正常的，改为检查每个小组件内部
+  const widgetList = [...document.querySelectorAll(".fd-widget")].filter((w) => rendered(w, 2));
+  const widgetMode = widgetList.length >= 3;
+  const wStats = new Map();
+
   // ---------- 文字 ----------
   for (const el of all) {
     const own = [...el.childNodes]
@@ -253,29 +279,51 @@
     const style = css(el);
     const size = parseFloat(style.fontSize);
     const weight = parseInt(style.fontWeight, 10) || 400;
-    textCount += 1;
-    if (weight >= 600 && size < 24) boldCount += 1;
-    tally(fontSizes, `${Math.round(size * 2) / 2}px`, el);
-    tally(fontWeights, String(weight), el);
-    const family = style.fontFamily.split(",")[0].trim().replace(/["']/g, "");
-    if (!/mono|consolas|menlo|courier/i.test(style.fontFamily)) tally(families, family, el);
+    // 小组件自成一体：整屏统计不含它们，改为按单个小组件检查。标签栏、头像、徽标这类固定件也不计入层级统计
+    const widget = el.closest(".fd-widget");
+    const grouped = widgetMode && !!widget;
+    const counted = !grouped && !el.closest(".fd-tabbar, .fd-avatar, .fd-badge, .fd-gauge, .fd-appicon");
+    if (grouped) {
+      const w = wStats.get(widget) || { sizes: new Set(), weights: new Set() };
+      w.sizes.add(Math.round(size * 2) / 2);
+      if (size < 28) w.weights.add(weight);
+      wStats.set(widget, w);
+    }
+    if (counted) {
+      textCount += 1;
+      if (weight >= 600 && size < 24) boldCount += 1;
+      tally(fontSizes, `${Math.round(size * 2) / 2}px`, el);
+      if (size < 28) tally(fontWeights, String(weight), el); // 超大数字（≥28px）不计字重档
+      const family = style.fontFamily.split(",")[0].trim().replace(/["']/g, "");
+      if (!/mono|consolas|menlo|courier/i.test(style.fontFamily)) tally(families, family, el);
+    }
 
     const fg = parseColor(style.color);
     if (fg) {
-      const { h, s, l } = hsl(fg);
-      if (s < 0.12 || l > 0.95 || l < 0.05) tally(neutralText, toHex(fg), el);
-      else tally(colorHues, `${(Math.round(h / 30) * 30) % 360}°`, el);
+      if (counted) {
+        const { h, s, l } = hsl(fg);
+        if (s < 0.12 || l > 0.95 || l < 0.05) tally(neutralText, toHex(fg), el);
+        else tally(colorHues, `${(Math.round(h / 30) * 30) % 360}°`, el);
+      }
 
-      if (!el.closest(":disabled, [aria-disabled='true']")) {
+      // 滚轮上未选中的刻度按距离淡出，这是 iOS 滚轮的表达方式；取值由全不透明的选中项和 aria 承载，所以不按正文标准查
+      const fadedScale = !!el.closest('.fd-wheel__item:not([aria-selected="true"])');
+      if (!fadedScale && !el.closest(":disabled, [aria-disabled='true']")) {
         const back = backdropOf(el);
         if (back.uncertain) note(issues.uncertainContrast, describe(el));
         else {
-          const shown = over({ ...fg, a: fg.a * opacity }, back.color);
-          const ratio = contrast(shown, back.color);
+          let worst = Infinity;
+          let worstShown = null;
+          let worstBack = null;
+          for (const c of back.spread || [back.color]) {
+            const shown = over({ ...fg, a: fg.a * opacity }, c);
+            const ratio = contrast(shown, c);
+            if (ratio < worst) { worst = ratio; worstShown = shown; worstBack = c; }
+          }
           const large = size >= 24 || (size >= 18.66 && weight >= 700);
           const need = large ? 3 : 4.5;
-          if (ratio < need) {
-            note(issues.lowContrast, `${describe(el)} ${ratio.toFixed(2)}:1，需 ${need}:1（${toHex(shown)} / ${toHex(back.color)}）`);
+          if (worst < need) {
+            note(issues.lowContrast, `${describe(el)} ${worst.toFixed(2)}:1，需 ${need}:1（${toHex(worstShown)} / ${toHex(worstBack)}）`);
           }
         }
       }
@@ -362,8 +410,9 @@
   ].join(", ");
   for (const el of document.querySelectorAll(TARGETS)) {
     if (el.closest("[inert]") || el.matches(":disabled")) continue;
+    if (el.matches(".fd-wheel__item")) continue; // 滚轮的操作目标是整个滚轮；刻度被 3D 变换压扁后的外框不代表可点面积
     const rect = rendered(el);
-    if (!rect) continue;
+    if (!rect || opacityOf(el) < 0.05) continue; // 淡出到看不见的（例如收起的灵动岛）不算
     if (el.matches("a") && css(el).display === "inline") {
       const inSentence = [...(el.parentElement?.childNodes ?? [])].some(
         (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim(),
@@ -423,6 +472,15 @@
   if (textCount >= 8 && boldShare > LIMITS.boldShare) {
     summary.push(`24px 以下的粗体文字占 ${Math.round(boldShare * 100)}%，建议不超过 ${LIMITS.boldShare * 100}%：只给真正的重点加粗`);
   }
+  const widgetRows = [...wStats].map(([w, s]) => ({
+    widget: (w.getAttribute("aria-label") || w.dataset.widget || "小组件").slice(0, 14),
+    sizes: s.sizes.size,
+    weights: s.weights.size,
+  }));
+  for (const w of widgetRows) {
+    if (w.sizes > 4) summary.push(`小组件「${w.widget}」字号 ${w.sizes} 种，建议不超过 4 种`);
+    if (w.weights > 3) summary.push(`小组件「${w.widget}」字重 ${w.weights} 种，建议不超过 3 种`);
+  }
   const labels = {
     lowContrast: "处文字对比度不足",
     smallText: "处文字小于 12px",
@@ -469,6 +527,7 @@
       colorTextHues: toObject(colorHues),
       saturatedAreaPct: Math.round(areaRatio * 1000) / 10,
       boldTextPct: Math.round(boldShare * 1000) / 10,
+      widgets: widgetMode ? widgetRows : "（页面小组件少于 3 个，按整屏统计）",
     },
     issues,
   };

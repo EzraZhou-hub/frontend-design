@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+  页面模式模板：整个页面滚动，适合设置、内容、表单、列表这类「一页一事」的界面。
+  用法：把 assets/starter 里的 tokens.css、components.css、components.js（以及按需的 patterns.css、ios26.css、interactions.js、icons.js）
+  复制到项目里，复制本文件改名，把所有写着「替换」的注释处换成真实内容。
+  需要底部弹层、菜单、滑动行、标签栏、页面栈时，用 template-app.html（应用模式）。
+  iOS 26 外观（可选，默认不开）：用户要时在 <html> 上加 data-fd-look="ios26"；ios26.css 没有这个属性时不起任何作用。
+-->
+<html lang="zh-CN" data-fd-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>页面标题（请替换）</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="patterns.css">
+  <link rel="stylesheet" href="ios26.css">
+  <script src="icons.js"></script>
+  <script src="components.js" defer></script>
+  <script src="interactions.js" defer></script>
+  <style>
+    body { margin: 0; }
+  </style>
+</head>
+<body>
+  <!-- 导航栏：顶部透明，大标题滚到栏下之后才出现材质和小标题。data-fd-navbar 指向大标题的 id -->
+  <header class="fd-navbar" data-fd-navbar="page-title">
+    <div class="fd-navbar__bar">
+      <div class="fd-navbar__leading"><!-- 替换：返回按钮或留空 --></div>
+      <p class="fd-navbar__title" aria-hidden="true"><!-- 替换：与大标题相同 --></p>
+      <div class="fd-navbar__trailing"><!-- 替换：右上角的图标按钮或留空 --></div>
+    </div>
+  </header>
+
+  <main class="fd-container">
+    <header class="fd-page-header">
+      <p class="fd-eyebrow"><!-- 替换：标题上方的小标签（日期、分类），没有就删掉 --></p>
+      <h1 class="fd-large-title" id="page-title"><!-- 替换：页面标题 --></h1>
+      <p class="fd-lede"><!-- 替换：一句话说明，写完整的句子 --></p>
+    </header>
+
+    <!-- 每个 section 是一组：标题在上，分组表面居中，说明在下 -->
+    <section class="fd-section" aria-labelledby="group-1">
+      <h2 class="fd-section__header" id="group-1"><!-- 替换：分组标题 --></h2>
+      <div class="fd-group">
+        <!-- 带图标底、说明和开关的一行 -->
+        <div class="fd-row">
+          <span class="fd-tile fd-tile--blue" aria-hidden="true"><svg class="fd-icon"><use href="#fd-i-bell"/></svg></span>
+          <div class="fd-row__copy">
+            <label for="opt-1">选项名称</label>
+            <p id="opt-1-help">一句话说明这个选项的作用。</p>
+          </div>
+          <span class="fd-switch fd-row__control">
+            <input id="opt-1" type="checkbox" role="switch" aria-describedby="opt-1-help">
+            <span class="fd-switch__track" aria-hidden="true"></span>
+          </span>
+        </div>
+        <!-- 带当前值和箭头的链接行 -->
+        <a class="fd-row fd-row--link" href="#">
+          <span class="fd-row__copy">另一个入口</span>
+          <span class="fd-row__value">当前值</span>
+          <svg class="fd-row__chevron" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      <p class="fd-section__footer"><!-- 替换：对这一组的补充说明，没有就删掉 --></p>
+    </section>
+
+    <!-- 一个视图只放一个填充按钮 -->
+    <p style="text-align:center;margin-block-start:var(--fd-section-gap)">
+      <button class="fd-button fd-button--filled fd-button--large" type="button"><!-- 替换：具体的动词短语 --></button>
+    </p>
+  </main>
+</body>
+</html>
