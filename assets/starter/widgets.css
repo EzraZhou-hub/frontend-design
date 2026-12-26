@@ -71,7 +71,7 @@
   --fd-widget-bg: linear-gradient(180deg, #2a72d0 0%, #1a53b2 100%);
   --fd-widget-fg: #ffffff;
   --fd-widget-label: #ffffff;
-  --fd-icon-a: #ffd60a;
+  --fd-icon-a: #ffd600;
   --fd-icon-b: #ffffff;
 }
 .fd-widget--dark {
@@ -399,8 +399,8 @@
   color-scheme: dark;
   background:
     linear-gradient(rgb(0 0 0 / 24%), rgb(0 0 0 / 24%)),
-    radial-gradient(90% 60% at 10% 0%, #5a7bb5 0%, transparent 62%),
-    radial-gradient(70% 55% at 100% 25%, #a4647a 0%, transparent 64%),
+    radial-gradient(90% 60% at 10% 0%, #5676af 0%, transparent 62%),
+    radial-gradient(70% 55% at 100% 25%, #a36379 0%, transparent 64%),
     radial-gradient(90% 60% at 40% 100%, #2c7470 0%, transparent 66%),
     #20242f;
 }

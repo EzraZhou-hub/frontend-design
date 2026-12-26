@@ -19,11 +19,11 @@ import './fd/tokens.css';
 import './fd/components.css';
 import './fd/patterns.css';
 import './fd/widgets.css';
-import './fd/ios26.css';   // 可选外观；在 <html> 上写 data-fd-look="ios26" 才生效
+import './fd/ios26.css';   // 默认的 iOS 26 外观，排在最后
 import './fd';
 ```
 
-要 [iOS 26 外观](starter.md#ios-26-外观可选)时，属性写在根文档上（Vite 的 `index.html`、Next 的 `app/layout` 里的 `<html>`），不要挂在某个组件上。标签栏的 `data-minimized` 由组件库增删，框架里不用管。
+用户点名要[经典外观](starter.md#经典外观按需)时，把 `data-fd-look="classic"` 写在根文档上（Vite 的 `index.html`、Next 的 `app/layout` 里的 `<html>`），不要挂在某个组件上。标签栏的 `data-minimized` 由组件库增删，框架里不用管。
 
 服务端渲染（Next、Nuxt）：样式照常引入；脚本一加载就访问 `window` 并改动页面，要等客户端挂载完再导入，不要放在入口。在最外层组件里写 `useEffect(() => { import('./fd'); }, [])`（Nuxt 是 `onMounted(() => import('~/fd'))`）。
 

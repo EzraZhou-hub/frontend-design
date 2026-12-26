@@ -26,7 +26,7 @@ body { overscroll-behavior: none; }
 .fd-rem__head:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 4px; border-radius: .5rem; }
 
 /* 灵动岛展开内容 */
-.island-label { margin: 0; color: #ff9f0a; font-size: var(--fd-size-footnote); font-weight: 600; }
+.island-label { margin: 0; color: #ff9230; font-size: var(--fd-size-footnote); font-weight: 600; }
 .island-time { margin: .125rem 0 0; font-size: 2.25rem; font-weight: 300; line-height: 1.1; }
 .island-actions { position: absolute; inset-block-end: 1rem; inset-inline-end: 1.125rem; display: flex; gap: .5rem; }
 
@@ -42,7 +42,7 @@ body { overscroll-behavior: none; }
 .fd-forecast__t { flex: none; inline-size: 2.25rem; color: var(--fd-text-2); text-align: end; }
 .fd-forecast__t:last-child { color: var(--fd-text); }
 .fd-forecast__bar { position: relative; flex: 1 1 auto; block-size: .25rem; border-radius: 99px; background: var(--fd-fill-strong); }
-.fd-forecast__bar > i { position: absolute; inset-block: 0; inset-inline: var(--l) var(--r); border-radius: 99px; background: linear-gradient(90deg, #30b0c7, #ff9500); }
+.fd-forecast__bar > i { position: absolute; inset-block: 0; inset-inline: var(--l) var(--r); border-radius: 99px; background: linear-gradient(90deg, var(--fd-teal), var(--fd-orange)); }
 
 /* ---------- 活动详情 ---------- */
 .act-hero { display: grid; place-items: center; padding: .75rem 0 1.5rem; }
@@ -121,7 +121,7 @@ body { overscroll-behavior: none; }
 .fd-mail__head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .fd-mail__from { font-size: var(--fd-size-body); font-weight: 600; }
 .fd-mail__meta { display: inline-flex; flex: none; align-items: center; gap: .25rem; color: var(--fd-text-2); font-size: var(--fd-size-footnote); }
-.fd-mail__flag { display: none; color: #ff9500; }
+.fd-mail__flag { display: none; color: var(--fd-orange); }
 .fd-mail__flag .fd-icon { inline-size: .875rem; block-size: .875rem; }
 [data-flagged] .fd-mail__flag { display: inline-flex; }
 .fd-mail__subject { overflow: hidden; font-size: var(--fd-size-subhead); text-overflow: ellipsis; white-space: nowrap; }
@@ -159,10 +159,10 @@ body { overscroll-behavior: none; }
   backdrop-filter: var(--fd-bar-filter);
   box-shadow: 0 calc(-1 * var(--fd-hairline)) 0 var(--fd-separator);
 }
-.fd-toolbar .fd-bar-button[aria-pressed="true"] { color: #c93400; }
+.fd-toolbar .fd-bar-button[aria-pressed="true"] { color: var(--fd-warning-text); }
 .fd-toolbar .fd-icon { inline-size: 1.5rem; block-size: 1.5rem; }
-/* iOS 26 外观下，工具栏和标签栏一样浮成胶囊 */
-[data-fd-look="ios26"] .fd-toolbar {
+/* iOS 26 外观（默认）下，工具栏和标签栏一样浮成胶囊；经典外观保持上面的通栏写法 */
+:where(:root):not([data-fd-look="classic"]) .fd-toolbar {
   inset-block-end: var(--fd-float-inset);
   margin-inline: max(1.3125rem, calc(50% - 12.5rem));
   margin-block-end: var(--fd-float-inset);
@@ -230,7 +230,7 @@ body { overscroll-behavior: none; }
 
 /* ---------- 设置里的强调色选择 ---------- */
 .tint-picker { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .625rem; padding: .25rem; }
-.tint-dot { position: relative; inline-size: 1.375rem; block-size: 1.375rem; border-radius: 50%; background: var(--dot); transition: box-shadow var(--fd-dur-2) var(--fd-ease-out); }
+.tint-dot { --dot: var(--fd-tint); position: relative; inline-size: 1.375rem; block-size: 1.375rem; border-radius: 50%; background: var(--dot); transition: box-shadow var(--fd-dur-2) var(--fd-ease-out); }
 .tint-dot input {
   position: absolute;
   inset-block-start: -.6875rem;

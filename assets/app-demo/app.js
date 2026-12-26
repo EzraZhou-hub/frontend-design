@@ -22,15 +22,15 @@
 
   const CATALOG = [
     { id: 'weather', name: '天气', size: '小', icon: 'cloud-sun', color: '#2a72d0' },
-    { id: 'calendar', name: '日历', size: '小', icon: 'calendar', color: '#d70015' },
-    { id: 'rings', name: '活动圆环', size: '中', icon: 'flame', color: '#d6003c' },
-    { id: 'battery', name: '电池', size: '小', icon: 'battery', color: '#248a3d' },
-    { id: 'timer', name: '计时器', size: '小', icon: 'timer', color: '#c93400' },
+    { id: 'calendar', name: '日历', size: '小', icon: 'calendar', color: 'var(--fd-danger)' },
+    { id: 'rings', name: '活动圆环', size: '中', icon: 'flame', color: '#e7124d' },
+    { id: 'battery', name: '电池', size: '小', icon: 'battery', color: 'var(--fd-success)' },
+    { id: 'timer', name: '计时器', size: '小', icon: 'timer', color: 'var(--fd-warning)' },
     { id: 'music', name: '音乐', size: '中', icon: 'music-note', color: '#6a3dbf' },
-    { id: 'reminders', name: '提醒事项', size: '大', icon: 'list-bullet', color: '#0071e3' },
+    { id: 'reminders', name: '提醒事项', size: '大', icon: 'list-bullet', color: 'var(--fd-tint)' },
     { id: 'stocks', name: '行情', size: '中', icon: 'chart-line', color: '#3a3a3c' },
-    { id: 'home', name: '家居', size: '中', icon: 'house-fill', color: '#b85c00' },
-    { id: 'chart', name: '本周专注', size: '中', icon: 'chart-bar', color: '#0071e3' },
+    { id: 'home', name: '家居', size: '中', icon: 'house-fill', color: '#a16a00' },
+    { id: 'chart', name: '本周专注', size: '中', icon: 'chart-bar', color: 'var(--fd-tint)' },
   ];
   const INITIAL = ['weather', 'calendar', 'rings', 'battery', 'timer', 'music', 'reminders', 'stocks', 'home'];
   const meta = Object.fromEntries(CATALOG.map((c) => [c.id, c]));
@@ -201,7 +201,7 @@
     `<div class="fd-swipe" data-fd-swipe data-rem-row="${r.id}"><div class="fd-swipe__track"><div class="fd-swipe__content fd-row" tabindex="0">` +
     `<label class="fd-check"><input type="checkbox" data-rem-id="${r.id}"${r.done ? ' checked' : ''}><span class="fd-check__mark"></span><span class="fd-visually-hidden">${esc(r.text)}</span></label>` +
     `<div class="fd-row__copy">${esc(r.text)}</div></div><div class="fd-swipe__actions fd-swipe__actions--trailing">` +
-    `<button class="fd-swipe__action" style="--c:#d70015" type="button" data-fd-swipe-commit><span>${ic('trash')}删除</span></button></div></div></div>`;
+    `<button class="fd-swipe__action" style="--c:var(--fd-danger)" type="button" data-fd-swipe-commit><span>${ic('trash')}删除</span></button></div></div></div>`;
   function renderRemCount() {
     const left = reminders.filter((r) => !r.done).length;
     $$('[data-rem="count"]').forEach((el) => { el.textContent = String(left); });
@@ -425,13 +425,13 @@
   const mailList = $('#mail-list');
   const mailRowHtml = (m) =>
     `<div class="fd-swipe" data-fd-swipe data-mail="${m.id}"${m.unread ? ' data-unread' : ''}${m.flag ? ' data-flagged' : ''} data-search="${esc(`${m.from} ${m.subject} ${m.body}`)}">` +
-    `<div class="fd-swipe__track"><div class="fd-swipe__actions fd-swipe__actions--leading"><button class="fd-swipe__action" style="--c:#0071e3" type="button" data-act="toggle-read"><span>${ic('envelope')}${m.unread ? '已读' : '未读'}</span></button></div>` +
+    `<div class="fd-swipe__track"><div class="fd-swipe__actions fd-swipe__actions--leading"><button class="fd-swipe__action" style="--c:var(--fd-tint)" type="button" data-act="toggle-read"><span>${ic('envelope')}${m.unread ? '已读' : '未读'}</span></button></div>` +
     `<button class="fd-swipe__content fd-row fd-mail" type="button" data-fd-push="mail-detail" data-open-mail="${m.id}">` +
     `<span class="fd-mail__dot" aria-hidden="true"></span><span class="fd-avatar${m.av ? ` fd-avatar--${m.av}` : ''}" aria-hidden="true">${esc(m.from[0])}</span>` +
     `<span class="fd-mail__body"><span class="fd-mail__head"><strong class="fd-mail__from">${esc(m.from)}</strong><span class="fd-mail__meta"><span class="fd-mail__flag">${ic('flag-fill')}</span>${esc(m.time)}</span></span>` +
     `<span class="fd-mail__subject">${esc(m.subject)}</span><span class="fd-mail__preview">${esc(m.body)}</span></span></button>` +
-    `<div class="fd-swipe__actions fd-swipe__actions--trailing"><button class="fd-swipe__action" style="--c:#c93400" type="button" data-act="flag"><span>${ic('flag')}${m.flag ? '取消' : '标记'}</span></button>` +
-    `<button class="fd-swipe__action" style="--c:#d70015" type="button" data-fd-swipe-commit data-act="delete"><span>${ic('trash')}删除</span></button></div></div></div>`;
+    `<div class="fd-swipe__actions fd-swipe__actions--trailing"><button class="fd-swipe__action" style="--c:var(--fd-warning)" type="button" data-act="flag"><span>${ic('flag')}${m.flag ? '取消' : '标记'}</span></button>` +
+    `<button class="fd-swipe__action" style="--c:var(--fd-danger)" type="button" data-fd-swipe-commit data-act="delete"><span>${ic('trash')}删除</span></button></div></div></div>`;
 
   function updateUnread() {
     const n = mails.filter((m) => m.unread).length;
@@ -563,7 +563,7 @@
     const k = b.dataset.cc;
     if (k === 'airplane' && on) ['cellular', 'wifi', 'bluetooth'].forEach((x) => ccSet(x, false));
     if (['cellular', 'wifi', 'bluetooth'].includes(k) && on) ccSet('airplane', false);
-    if (k === 'focus') FD.banner({ title: on ? '专注模式已开启' : '专注模式已关闭', text: on ? '通知会保持静音。' : '通知恢复正常。', icon: 'moon-fill', color: '#5856d6' });
+    if (k === 'focus') FD.banner({ title: on ? '专注模式已开启' : '专注模式已关闭', text: on ? '通知会保持静音。' : '通知恢复正常。', icon: 'moon-fill', color: '#6155f5' });
     if (k === 'timer') { if (on) startTimer(); else pauseTimer(); }
   });
 
@@ -574,8 +574,9 @@
   $$('input[name="tint"]').forEach((r) => r.addEventListener('change', () => {
     if (r.value) root.dataset.fdTint = r.value; else delete root.dataset.fdTint;
   }));
-  const setLook = (on) => { if (on) root.dataset.fdLook = 'ios26'; else delete root.dataset.fdLook; };
-  $('#look-ios26').addEventListener('change', (e) => setLook(e.target.checked));
+  // 默认就是 iOS 26 外观；只有经典外观需要写属性
+  const setClassic = (on) => { if (on) root.dataset.fdLook = 'classic'; else delete root.dataset.fdLook; };
+  $('#look-classic').addEventListener('change', (e) => setClassic(e.target.checked));
   $('#motion-note').textContent = FD.reduced() ? '已开启' : '未开启';
   $('#try-banner').addEventListener('click', () => FD.banner({ title: '测试通知', text: '这是一条横幅，向上滑动可以关闭它。', icon: 'bell-fill', color: 'var(--fd-red)' }));
 
@@ -592,8 +593,8 @@
     delete root.dataset.fdTint;
     $('input[name="theme"][value="auto"]').checked = true;
     $('input[name="tint"][value=""]').checked = true;
-    $('#look-ios26').checked = false;
-    setLook(false);
+    $('#look-classic').checked = false;
+    setClassic(false);
     setEditing(false);
     grid.replaceChildren(...INITIAL.map(makeWidget));
     reminders = REM_DEFAULT.map((r) => ({ ...r }));

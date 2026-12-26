@@ -2,6 +2,8 @@
  * 设计变量 · iPhone 质感起点
  * 变量只作用在带 data-fd-theme 的元素及其后代。
  * data-fd-theme="auto | light | dark"，可选 data-fd-tint="indigo | green | orange | pink | graphite"、data-fd-density="compact"。
+ * 默认是 iOS 26 的配色与圆角；用户点名要经典 iOS 时在 <html> 上写 data-fd-look="classic"（见下方「经典外观」一段）。
+ * 系统色取自苹果人机界面指南公布的 iOS 26 数值；要承载文字而默认值对比度不够的，换用同一张表里的高对比值，再不够才沿同色相微调。
  * 文字类颜色已按 WCAG 2.2 AA 校验：正文/次要文字 ≥ 4.5:1，控件边界与开关状态 ≥ 3:1。
  * 覆盖颜色时成对检查：文字对画布与表面、强调色对白字、深色模式对三档表面。
  */
@@ -28,8 +30,8 @@
   --fd-pressed: rgb(118 118 128 / 22%);
 
   /* ---------- 强调色：全页只有一个 ---------- */
-  --fd-tint: #0071e3;          /* 填充：主按钮、选中；白字 4.7:1 */
-  --fd-light-tint-text: #0066cc;
+  --fd-tint: #1e6ef4;          /* 填充：主按钮、选中；系统蓝的高对比值，白字 4.57:1（默认蓝 #0088ff 配白字只有 3.5:1） */
+  --fd-light-tint-text: #1063e8;
   --fd-tint-text: var(--fd-light-tint-text); /* 文字：链接、文字按钮；≥4.5:1 */
   --fd-on-tint: #ffffff;
   /* 强调浅底：与表面色混合成实色，放在灰色画布上时强调文字仍 ≥4.5:1 */
@@ -44,22 +46,27 @@
   --fd-segment-on: #ffffff;
 
   /* ---------- 语义色：只表达状态，并配文字或图标 ---------- */
-  --fd-danger: #d70015;
-  --fd-danger-text: #d70015;
-  --fd-success-text: #1e7b37;
-  --fd-warning-text: #c93400;
+  --fd-danger: #e9152d;        /* 不带 -text 的三项是填充，配白字 ≥4.5:1 */
+  --fd-success: #008932;
+  --fd-warning: #c55300;
+  --fd-danger-text: #d40325;
+  --fd-success-text: #007d2d;
+  --fd-warning-text: #b54b00;
   --fd-scrim: rgb(0 0 0 / 32%);
 
-  /* ---------- 系统色板：彩色图标底、分类色、图表；装饰用，不承载文字 ---------- */
-  --fd-blue: #007aff;
+  /* ---------- iOS 26 系统色板：彩色图标底、分类色、图表；装饰用，不承载文字 ---------- */
+  --fd-blue: #0088ff;
   --fd-green: #34c759;
-  --fd-indigo: #5856d6;
-  --fd-orange: #ff9500;
+  --fd-indigo: #6155f5;
+  --fd-orange: #ff8d28;
   --fd-pink: #ff2d55;
-  --fd-purple: #af52de;
-  --fd-red: #ff3b30;
-  --fd-teal: #30b0c7;
+  --fd-purple: #cb30e0;
+  --fd-red: #ff383c;
+  --fd-teal: #00c3d0;
   --fd-yellow: #ffcc00;
+  --fd-mint: #00c8b3;
+  --fd-cyan: #00c0e8;
+  --fd-brown: #ac7f5e;
   --fd-gray: #8e8e93;
 
   /* ---------- 阴影：大半径、低不透明度、多层叠加 ---------- */
@@ -125,10 +132,10 @@
 
   /* ---------- 圆角：五档，嵌套时内圆角 = 外圆角 − 间距 ---------- */
   --fd-radius-tile: .4375rem;   /* 7px */
-  --fd-radius-control: .625rem; /* 10px：输入框、分段控件 */
-  --fd-radius-group: .875rem;   /* 14px：分组表面 */
-  --fd-radius-large: 1.375rem;  /* 22px：独立卡片、对话框、预览舞台 */
-  --fd-radius-pill: 999px;      /* 按钮、开关、标签 */
+  --fd-radius-control: .875rem; /* 14px：输入框、侧栏链接 */
+  --fd-radius-group: 1.625rem;  /* 26px：分组表面 */
+  --fd-radius-large: 2.125rem;  /* 34px：独立卡片、对话框、预览舞台 */
+  --fd-radius-pill: 999px;      /* 按钮、开关、标签、分段控件、搜索框 */
 
   --fd-hairline: 1px;
 
@@ -142,9 +149,9 @@
   --fd-lift-shadow: 0 12px 40px rgb(0 0 0 / 28%);
   --fd-island-bg: #000000;
   --fd-tabbar-h: 3.0625rem;                 /* 49px，不含安全区 */
-  --fd-radius-sheet: 1.375rem;
-  --fd-radius-widget: 1.375rem;
-  --fd-radius-menu: .875rem;
+  --fd-radius-sheet: 2.375rem;              /* 38px */
+  --fd-radius-widget: 1.75rem;              /* 28px */
+  --fd-radius-menu: 1.625rem;               /* 26px */
   --fd-widget-gap: 1rem;
   --fd-widget-pad: 1rem;
   --fd-z-bar: 10;
@@ -214,23 +221,26 @@
   --fd-dark-fill: rgb(118 118 128 / 24%);
   --fd-dark-hover: rgb(255 255 255 / 6%);
   --fd-dark-pressed: rgb(255 255 255 / 12%);
-  --fd-dark-tint-text: #409cff;
+  --fd-dark-tint-text: #3c9eff;
   --fd-dark-switch-on: #30d158;
   --fd-dark-switch-off: #78787d;
   --fd-dark-segment-on: #636366;
-  --fd-dark-danger-text: #ff6961;
+  --fd-dark-danger-text: #ff6b65;
   --fd-dark-success-text: #30d158;
-  --fd-dark-warning-text: #ff9f0a;
+  --fd-dark-warning-text: #ff9230;
   --fd-dark-scrim: rgb(0 0 0 / 56%);
-  --fd-dark-blue: #0a84ff;
+  --fd-dark-blue: #0091ff;
   --fd-dark-green: #30d158;
-  --fd-dark-indigo: #5e5ce6;
-  --fd-dark-orange: #ff9f0a;
+  --fd-dark-indigo: #6d7cff;
+  --fd-dark-orange: #ff9230;
   --fd-dark-pink: #ff375f;
-  --fd-dark-purple: #bf5af2;
-  --fd-dark-red: #ff453a;
-  --fd-dark-teal: #40c8e0;
-  --fd-dark-yellow: #ffd60a;
+  --fd-dark-purple: #db34f2;
+  --fd-dark-red: #ff4245;
+  --fd-dark-teal: #00d2e0;
+  --fd-dark-yellow: #ffd600;
+  --fd-dark-mint: #00dac3;
+  --fd-dark-cyan: #3cd3fe;
+  --fd-dark-brown: #b78a66;
   --fd-dark-gray: #8e8e93;
   --fd-dark-shadow-1: 0 1px 2px rgb(0 0 0 / 40%), 0 2px 6px rgb(0 0 0 / 30%);
   --fd-dark-shadow-2: 0 0 0 .5px rgb(255 255 255 / 8%), 0 10px 28px rgb(0 0 0 / 50%);
@@ -238,6 +248,50 @@
   --fd-dark-shadow-thumb: 0 3px 8px rgb(0 0 0 / 30%), 0 3px 1px rgb(0 0 0 / 10%);
   --fd-dark-glass-bg: rgb(44 44 46 / 52%);
   --fd-dark-glass-edge: inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 0 0 .5px rgb(255 255 255 / 10%), 0 0 0 .5px rgb(0 0 0 / 50%);
+}
+
+/* ---------- 经典外观（iOS 18 及更早）：<html data-fd-look="classic"> 时换回旧配色与小圆角 ----------
+ * 必须排在上面两组默认值之后、下面的深色映射之前，深色才能取到经典的 --fd-dark-*。
+ * 只做默认外观的项目可以整段删掉（连同文件后部的经典强调色预设）。 */
+:where(:root[data-fd-look="classic"], :root[data-fd-look="classic"] *)[data-fd-theme] {
+  --fd-tint: #0071e3;
+  --fd-light-tint-text: #0066cc;
+  --fd-danger: #d70015;
+  --fd-success: #1e7b37;
+  --fd-warning: #c93400;
+  --fd-danger-text: #d70015;
+  --fd-success-text: #1e7b37;
+  --fd-warning-text: #c93400;
+  --fd-blue: #007aff;
+  --fd-indigo: #5856d6;
+  --fd-orange: #ff9500;
+  --fd-purple: #af52de;
+  --fd-red: #ff3b30;
+  --fd-teal: #30b0c7;
+  --fd-mint: #00c7be;
+  --fd-cyan: #32ade6;
+  --fd-brown: #a2845e;
+
+  --fd-dark-tint-text: #409cff;
+  --fd-dark-danger-text: #ff6961;
+  --fd-dark-warning-text: #ff9f0a;
+  --fd-dark-blue: #0a84ff;
+  --fd-dark-indigo: #5e5ce6;
+  --fd-dark-orange: #ff9f0a;
+  --fd-dark-purple: #bf5af2;
+  --fd-dark-red: #ff453a;
+  --fd-dark-teal: #40c8e0;
+  --fd-dark-yellow: #ffd60a;
+  --fd-dark-mint: #63e6e2;
+  --fd-dark-cyan: #64d2ff;
+  --fd-dark-brown: #ac8e68;
+
+  --fd-radius-control: .625rem;  /* 10px */
+  --fd-radius-group: .875rem;    /* 14px */
+  --fd-radius-large: 1.375rem;   /* 22px */
+  --fd-radius-sheet: 1.375rem;
+  --fd-radius-widget: 1.375rem;
+  --fd-radius-menu: .875rem;
 }
 
 [data-fd-theme="dark"] {
@@ -274,6 +328,9 @@
   --fd-red: var(--fd-dark-red);
   --fd-teal: var(--fd-dark-teal);
   --fd-yellow: var(--fd-dark-yellow);
+  --fd-mint: var(--fd-dark-mint);
+  --fd-cyan: var(--fd-dark-cyan);
+  --fd-brown: var(--fd-dark-brown);
   --fd-gray: var(--fd-dark-gray);
   --fd-shadow-1: var(--fd-dark-shadow-1);
   --fd-shadow-2: var(--fd-dark-shadow-2);
@@ -322,6 +379,9 @@
     --fd-red: var(--fd-dark-red);
     --fd-teal: var(--fd-dark-teal);
     --fd-yellow: var(--fd-dark-yellow);
+    --fd-mint: var(--fd-dark-mint);
+    --fd-cyan: var(--fd-dark-cyan);
+    --fd-brown: var(--fd-dark-brown);
     --fd-gray: var(--fd-dark-gray);
     --fd-shadow-1: var(--fd-dark-shadow-1);
     --fd-shadow-2: var(--fd-dark-shadow-2);
@@ -337,12 +397,19 @@
 }
 
 /* ---------- 强调色预设：只换填充色与浅/深两版文字色，其余自动跟随。均已校验 AA ----------
- * 自定义品牌色时照此写三项：--fd-tint（白字 ≥4.5:1）、--fd-light-tint-text 与 --fd-dark-tint-text（对三档表面 ≥4.5:1）。 */
-[data-fd-tint="indigo"] { --fd-tint: #5856d6; --fd-light-tint-text: #5856d6; --fd-dark-tint-text: #9a98ff; }
-[data-fd-tint="green"] { --fd-tint: #1e7b37; --fd-light-tint-text: #1e7b37; --fd-dark-tint-text: #32d74b; }
-[data-fd-tint="orange"] { --fd-tint: #c93400; --fd-light-tint-text: #c93400; --fd-dark-tint-text: #ff9f0a; }
-[data-fd-tint="pink"] { --fd-tint: #c8114f; --fd-light-tint-text: #c8114f; --fd-dark-tint-text: #ff7a93; }
+ * 自定义品牌色时照此写三项：--fd-tint（白字 ≥4.5:1）、--fd-light-tint-text 与 --fd-dark-tint-text（对三档表面、
+ * 以及表面上叠了 --fd-fill 的灰色按钮，都要 ≥4.5:1）。 */
+[data-fd-tint="indigo"] { --fd-tint: #6155f5; --fd-light-tint-text: #564ade; --fd-dark-tint-text: #8193fe; }
+[data-fd-tint="green"] { --fd-tint: #008932; --fd-light-tint-text: #007d2d; --fd-dark-tint-text: #30d158; }
+[data-fd-tint="orange"] { --fd-tint: #c55300; --fd-light-tint-text: #b54b00; --fd-dark-tint-text: #ff9230; }
+[data-fd-tint="pink"] { --fd-tint: #e7124d; --fd-light-tint-text: #d30244; --fd-dark-tint-text: #ff697a; }
 [data-fd-tint="graphite"] { --fd-tint: #48484a; --fd-light-tint-text: #48484a; --fd-dark-tint-text: #d1d1d6; }
+
+/* 经典外观下的同名预设 */
+:where(:root[data-fd-look="classic"], :root[data-fd-look="classic"] *)[data-fd-tint="indigo"] { --fd-tint: #5856d6; --fd-light-tint-text: #5856d6; --fd-dark-tint-text: #9a98ff; }
+:where(:root[data-fd-look="classic"], :root[data-fd-look="classic"] *)[data-fd-tint="green"] { --fd-tint: #1e7b37; --fd-light-tint-text: #1e7b37; --fd-dark-tint-text: #32d74b; }
+:where(:root[data-fd-look="classic"], :root[data-fd-look="classic"] *)[data-fd-tint="orange"] { --fd-tint: #c93400; --fd-light-tint-text: #c93400; --fd-dark-tint-text: #ff9f0a; }
+:where(:root[data-fd-look="classic"], :root[data-fd-look="classic"] *)[data-fd-tint="pink"] { --fd-tint: #c8114f; --fd-light-tint-text: #c8114f; --fd-dark-tint-text: #ff7a93; }
 
 /* ---------- 紧凑密度：桌面工作台、数据表。输入框字号仍保持 ≥16px ---------- */
 [data-fd-density="compact"] {

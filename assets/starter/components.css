@@ -512,6 +512,8 @@ button.fd-row--link {
     box-shadow var(--fd-dur-2) var(--fd-ease-out),
     transform var(--fd-dur-2) var(--fd-ease-out);
 }
+/* 对话框和弹层的底色在深色主题里更亮，再叠灰填充后强调文字不到 4.5:1，里面的灰色按钮（取消）用正文色 */
+:where(.fd-dialog, .fd-sheet) .fd-button { --fd-btn-fg: var(--fd-text); }
 /* 悬停与按下不压暗浅底：填充按钮混入黑色（白字对比只升不降），
    浅染和灰色按钮加同色细环，纯文字按钮用最浅的悬停底，强调文字始终 ≥4.5:1 */
 @media (hover: hover) {
@@ -530,8 +532,8 @@ button.fd-row--link {
 .fd-button:disabled,
 .fd-button[aria-disabled="true"] { opacity: .4; cursor: default; transform: none; }
 .fd-button--filled { --fd-btn-bg: var(--fd-tint); --fd-btn-fg: var(--fd-on-tint); font-weight: 600; }
-.fd-button--tinted { --fd-btn-bg: var(--fd-tint-soft); }
-.fd-button--plain { --fd-btn-bg: transparent; padding-inline: var(--fd-space-3); }
+.fd-button--tinted { --fd-btn-bg: var(--fd-tint-soft); --fd-btn-fg: var(--fd-tint-text); }
+.fd-button--plain { --fd-btn-bg: transparent; --fd-btn-fg: var(--fd-tint-text); padding-inline: var(--fd-space-3); }
 .fd-button--danger { --fd-btn-fg: var(--fd-danger-text); }
 .fd-button--filled.fd-button--danger { --fd-btn-bg: var(--fd-danger); --fd-btn-fg: #ffffff; }
 .fd-button--large { min-block-size: 3.125rem; padding-inline: var(--fd-space-6); font-weight: 600; }

@@ -5,7 +5,7 @@
   用法：把 assets/starter 的全部文件复制到项目里（tokens/components/patterns/widgets/ios26.css、icons/components/interactions.js、
   manifest.webmanifest、app-icons/），复制本文件改名，把写着「替换」的注释处换成真实内容。完整可运行的示例见 assets/app-demo/。
   应用模式下文档本身不滚动，每个 .fd-screen 自己滚动，所以要给 html、body 设 overflow:hidden。
-  iOS 26 外观（可选，默认不开）：用户要时在 <html> 上加 data-fd-look="ios26"；ios26.css 没有这个属性时不起任何作用。
+  外观默认是 iOS 26，由 ios26.css 提供，不用写属性。只有用户点名要经典 iOS 时，才在 <html> 上加 data-fd-look="classic"。
   添加到主屏幕：用技能目录的 scripts/make-icons.mjs 换成自己的图标，改 manifest.webmanifest 里的名称；
   入口页不叫 index.html 时，把 start_url 改成它的文件名。
 -->

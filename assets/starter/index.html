@@ -8,6 +8,7 @@
   <title>队列视图 · 组件预览</title>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="ios26.css">
   <script src="components.js" defer></script>
   <style>
     body { margin: 0; }
@@ -24,6 +25,7 @@
 
     .tint-picker { display: flex; flex-wrap: wrap; gap: .625rem; padding: .25rem; }
     .tint-dot {
+      --dot: var(--fd-tint);
       position: relative;
       inline-size: 1.375rem;
       block-size: 1.375rem;
@@ -194,12 +196,12 @@
         <div class="fd-row">
           <div class="fd-row__copy"><span id="tint-label">强调色</span></div>
           <div class="tint-picker fd-row__control" role="radiogroup" aria-labelledby="tint-label">
-            <span class="tint-dot" style="--dot:#0071e3"><input type="radio" name="tint" value="" aria-label="蓝色" checked></span>
-            <span class="tint-dot" style="--dot:#5856d6"><input type="radio" name="tint" value="indigo" aria-label="靛蓝"></span>
-            <span class="tint-dot" style="--dot:#1e7b37"><input type="radio" name="tint" value="green" aria-label="绿色"></span>
-            <span class="tint-dot" style="--dot:#c93400"><input type="radio" name="tint" value="orange" aria-label="橙色"></span>
-            <span class="tint-dot" style="--dot:#c8114f"><input type="radio" name="tint" value="pink" aria-label="粉色"></span>
-            <span class="tint-dot" style="--dot:#48484a"><input type="radio" name="tint" value="graphite" aria-label="石墨"></span>
+            <span class="tint-dot" style="--dot:#1e6ef4"><input type="radio" name="tint" value="" aria-label="蓝色" checked></span>
+            <span class="tint-dot" data-fd-tint="indigo"><input type="radio" name="tint" value="indigo" aria-label="靛蓝"></span>
+            <span class="tint-dot" data-fd-tint="green"><input type="radio" name="tint" value="green" aria-label="绿色"></span>
+            <span class="tint-dot" data-fd-tint="orange"><input type="radio" name="tint" value="orange" aria-label="橙色"></span>
+            <span class="tint-dot" data-fd-tint="pink"><input type="radio" name="tint" value="pink" aria-label="粉色"></span>
+            <span class="tint-dot" data-fd-tint="graphite"><input type="radio" name="tint" value="graphite" aria-label="石墨"></span>
           </div>
         </div>
       </div>

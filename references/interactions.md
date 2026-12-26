@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="patterns.css">   <!-- 弹层、菜单、标签栏、页面栈、滑动行……的样式 -->
 <link rel="stylesheet" href="widgets.css">    <!-- 小组件与控制磁贴，需要时再加 -->
-<link rel="stylesheet" href="ios26.css">      <!-- 可选外观，<html> 上有 data-fd-look="ios26" 时才生效 -->
+<link rel="stylesheet" href="ios26.css">      <!-- 默认的 iOS 26 外观，排在最后 -->
 <script src="icons.js"></script>               <!-- 同步加载：注入图标精灵 -->
 <script src="components.js" defer></script>    <!-- 开关条件区、对话框回焦、导航栏滚动 -->
 <script src="interactions.js" defer></script>  <!-- 本页全部行为 -->
@@ -89,17 +89,17 @@
 ```html
 <div class="fd-swipe" data-fd-swipe>
   <div class="fd-swipe__track">
-    <div class="fd-swipe__actions fd-swipe__actions--leading"> <button class="fd-swipe__action" style="--c:var(--fd-blue)"><span>…</span></button> </div>
+    <div class="fd-swipe__actions fd-swipe__actions--leading"> <button class="fd-swipe__action" style="--c:var(--fd-tint)"><span>…</span></button> </div>
     <button class="fd-swipe__content fd-row" type="button">行内容</button>
     <div class="fd-swipe__actions fd-swipe__actions--trailing">
-      <button class="fd-swipe__action" style="--c:#c93400"><span>标记</span></button>
-      <button class="fd-swipe__action" style="--c:#d70015" data-fd-swipe-commit><span>删除</span></button>
+      <button class="fd-swipe__action" style="--c:var(--fd-warning)"><span>标记</span></button>
+      <button class="fd-swipe__action" style="--c:var(--fd-danger)" data-fd-swipe-commit><span>删除</span></button>
     </div>
   </div>
 </div>
 ```
 
-- 每个操作 80px 宽（`--fd-action-w`），标签放在 `<span>` 里居中。右侧操作的**最后一项**、左侧操作的**第一项**是最外侧，带 `data-fd-swipe-commit` 时滑过一半（或猛甩）会直接执行，并撑满整行；它先触发可取消的 `fd:swipe-commit`，不阻止就收起并移除这一行；节点归别人管时（框架、自己的渲染函数）调用 `detail.animateOut()`，只播收起动画，等返回的 Promise 完成后自己删数据。
+- 每个操作 80px 宽（`--fd-action-w`），标签放在 `<span>` 里居中。`--c` 是底色，上面是白字，所以用 `--fd-tint`、`--fd-warning`、`--fd-danger` 这类填充色，不用更鲜艳的 `--fd-blue`、`--fd-orange`。右侧操作的**最后一项**、左侧操作的**第一项**是最外侧，带 `data-fd-swipe-commit` 时滑过一半（或猛甩）会直接执行，并撑满整行；它先触发可取消的 `fd:swipe-commit`，不阻止就收起并移除这一行；节点归别人管时（框架、自己的渲染函数）调用 `detail.animateOut()`，只播收起动画，等返回的 Promise 完成后自己删数据。
 - 其他操作触发 `fd:swipe-action`（`detail.action` 是被点的按钮），之后自动合上。打开一行会合上其他行；行打开时点内容只负责合上。
 - 纵向滑动优先给滚动：8px 内判断方向，纵向占优就放弃。
 - 合上且静止时操作区不可见也不可聚焦（`visibility: hidden`），打开后才进入 Tab 顺序。键盘：聚焦内容后按 ←（右到左的语言反过来）展开并聚焦第一个操作，Esc 收起。
@@ -116,8 +116,8 @@
 - **左缘滑动返回**：从屏幕左边缘 24px 内向右拖，页面跟手；松手按位置（>40%）和速度（>0.5px/ms）决定完成还是回弹。系统或浏览器自带的边缘返回会抢先，效果见下面的「返回键与浏览器历史」。
 - 焦点：推入后焦点移到新页面的标题，返回后回到触发它的元素；非当前页面带 `inert`。
 - `data-hide-tabbar` 声明的页面出现时，标签栏会滑出；`html[data-fd-tabbar]` 是 `hidden` 或 `shown`。
-- 标签栏 `.fd-tabbar[data-fd-tabs]`：每个 `role="tab"` 按钮用 `aria-controls` 指向面板；放一个线性图标（`fd-icon--off`）和一个实心图标（`fd-icon--on`），选中时自动切换并弹一下。再次点击当前标签：有子页面就回到根页面，否则滚回顶部。切换回来时圆环和柱状图会重播出场。≥768px 自动变成浮动的玻璃胶囊，选中块用弹簧滑动；`fd-tabbar--bar` 强制保持通栏。
-- [iOS 26 外观](starter.md#ios-26-外观可选)下（`data-fd-look="ios26"`）手机上也是浮动胶囊：向下滚过约 24px 收成圆按钮（打上 `data-minimized`），向上滚动、回到顶部、换页或点它恢复；收起时点它只做展开，不会当成「再点一次回到顶部」。键盘焦点在标签栏上时不收起。内容页不想收起时写 `data-fd-minimize="off"`。
+- 标签栏 `.fd-tabbar[data-fd-tabs]`：每个 `role="tab"` 按钮用 `aria-controls` 指向面板；放一个线性图标（`fd-icon--off`）和一个实心图标（`fd-icon--on`），选中时自动切换并弹一下。再次点击当前标签：有子页面就回到根页面，否则滚回顶部。切换回来时圆环和柱状图会重播出场。它是浮动的玻璃胶囊，选中块用弹簧滑动；`fd-tabbar--bar` 改成通栏。
+- 手机上向下滚过约 24px，标签栏收成圆按钮（打上 `data-minimized`），向上滚动、回到顶部、换页或点它恢复；收起时点它只做展开，不会当成「再点一次回到顶部」。键盘焦点在标签栏上时不收起。内容页不想收起时写 `data-fd-minimize="off"`。[经典外观](starter.md#经典外观按需)下手机上是通栏，不收起。
 
 ## 返回键与浏览器历史
 

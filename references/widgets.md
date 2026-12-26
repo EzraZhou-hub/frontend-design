@@ -24,7 +24,7 @@
 ```
 
 - 尺寸由 `.fd-widgets` 的**容器宽度**（`cqw`）算出，所以放进任何宽度的容器都保持正方形；容器要有确定的宽度（块级即可），不要放进会收缩的 flex 子项里。
-- 圆角 22px（`--fd-radius-widget`），内边距和间隔 16px（`--fd-widget-pad`、`--fd-widget-gap`）。
+- 圆角 28px（`--fd-radius-widget`），内边距和间隔 16px（`--fd-widget-pad`、`--fd-widget-gap`）。
 - 小组件按 `grid-auto-flow: dense` 填洞，所以顺序是「先大后小、每行排满」：两个小的并排，中、大各占整行。
 
 ## 解剖

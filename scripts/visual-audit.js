@@ -4,15 +4,17 @@
  * 在浏览器里对当前页面运行，返回一个可序列化的对象：
  *   summary —— 超出建议的项目，一条一句
  *   counts  —— 字号、字重、字族、圆角、阴影、文字颜色、高饱和色块面积、粗体占比的统计；
- *              页面有 3 个以上小组件时，小组件按单个统计（counts.widgets），整屏统计不含它们
+ *              页面有 3 个以上小组件时，小组件按单个统计（counts.widgets），整屏统计不含它们；
+ *              counts.offPalette 列出不在 iOS 26 色板里的颜色：改造已有项目时，换色前它是旧颜色清单，换完应为空
  *   issues  —— 低对比文字、过小的点击目标、重复边界、卡片套卡片、中文排版问题、过长的行、横向溢出
  *
  * 用法
  *   Playwright：const report = await page.evaluate(fs.readFileSync("scripts/visual-audit.js", "utf8"));
  *   开发者工具：整段粘贴到控制台。
  *
- * 结果是线索，不是判决。只统计当前渲染出来的元素，不含伪元素；
+ * 结果是线索，不是判决。只统计当前渲染出来的元素，除配色检查外不含伪元素；
  * 背景是图片、渐变或玻璃时，对比度记为「无法判断」，要看截图确认。
+ * 用户点名保留的品牌色，先在页面里写 window.FD_AUDIT_KEEP = ["#e11d48"]，配色检查就把它和它的深浅变化当作色板内的颜色。
  * 每个检查宽度、亮暗两种主题各跑一次。
  */
 (() => {
@@ -27,6 +29,24 @@
     saturatedArea: 0.1,
     boldShare: 0.25,
   };
+  // iOS 26 色板。SYSTEM_COLORS：苹果人机界面指南公布的 12 个系统色（默认浅、默认深、高对比浅、高对比深），
+  // 倒数第二行是 assets/starter/tokens.css 里为文字和开关对比度微调的值，末行是活动圆环的三种颜色；
+  // DARK_TEXT 只作深色底上的文字，当填充用不算
+  const SYSTEM_COLORS = `
+    ff383c ff4245 e9152d ff6165  ff8d28 ff9230 c55300 ffa056  ffcc00 ffd600 a16a00 fedf43  34c759 30d158 008932 4ad968
+    00c8b3 00dac3 008575 54dfcb  00c3d0 00d2e0 008198 3bddec  00c0e8 3cd3fe 007eae 6dd9ff  0088ff 0091ff 1e6ef4 5cb8ff
+    6155f5 6d7cff 564ade a7aaff  cb30e0 db34f2 b02fc2 ea8dff  ff2d55 ff375f e7124d ff8ac4  ac7f5e b78a66 956d51 dba679
+    1063e8 d40325 b54b00 956201 007d2d 017a6c 00768b 0073a0 ae2dc0 d30244 2e9e4f
+    fa114f 92e82a 1eeaef`;
+  const DARK_TEXT = "3c9eff ff6b65 8193fe ea5eff ff697a";
+  const SYSTEM_GRAYS = `
+    ffffff f2f2f7 ebebf0 e5e5ea d8d8dc d1d1d6 c7c7cc bcbcc0 aeaeb2 8e8e93 7c7c80 6c6c70 636366 545456 48484a 444446
+    3a3a3c 363638 2c2c2e 242426 1c1c1e 000000  1d1d1f f5f5f7 6e6e73 98989f a1a1a6 86868b 78787d 767680 3c3c43 545458`;
+  // 浅染的来源：浅色 10%、深色 16%（见 references/color-material.md）
+  const LIGHT_WASH = "1e6ef4 6155f5 008932 c55300 e7124d e9152d b02fc2 008198";
+  const DARK_WASH = "3c9eff 8193fe 30d158 ff9230 ff697a ff6b65 ea5eff 00d2e0";
+  // 组件库会从主色和三个状态色按比例派生深浅（Element Plus 的 light-3…light-9、dark-2，Bootstrap 的 subtle）
+  const DERIVED_FROM = "1e6ef4 1063e8 e9152d c55300 008932";
   const KEEP = 6;
   const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/;
   const root = document.documentElement;
@@ -146,6 +166,67 @@
     let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
     h = (h * 60 + 360) % 360;
     return { h, s, l };
+  }
+
+  // ---------- iOS 26 配色：这个颜色在不在色板里 ----------
+  function toOklab(c) {
+    const r = channel(c.r);
+    const g = channel(c.g);
+    const b = channel(c.b);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+  }
+  const hexList = (text) =>
+    (text.match(/[\da-f]{6}/gi) || []).map((h) => ({
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4), 16),
+    }));
+  const kept = hexList([].concat(window.FD_AUDIT_KEEP || []).join(" "));
+  const systemColors = [...hexList(SYSTEM_COLORS), ...kept];
+  const solid = [...systemColors, ...hexList(SYSTEM_GRAYS)].map(toOklab);
+  const darkText = hexList(DARK_TEXT);
+  const darkTextLab = darkText.map(toOklab);
+  // OKLab 距离 0.006 以内肉眼分不出，算同一个颜色
+  const near = (list, [L, a, b]) => list.some((p) => Math.hypot(L - p[0], a - p[1], b - p[2]) <= 0.006);
+
+  // 混色落在「系统色—底色」的连线上。color-mix() 的结果按宽范围认；写死的 rgb 只认浅染和主色、状态色的派生深浅，
+  // 否则米色、藏青这类旧底色也会被当成「很淡的浅染」放过
+  const onMixLine = (c, hue, base, from, to) => {
+    const d = [hue.r - base.r, hue.g - base.g, hue.b - base.b];
+    const v = [c.r - base.r, c.g - base.g, c.b - base.b];
+    const t = (v[0] * d[0] + v[1] * d[1] + v[2] * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2);
+    return t >= from && t <= to && Math.hypot(v[0] - t * d[0], v[1] - t * d[1], v[2] - t * d[2]) <= 3;
+  };
+  const [WHITE, CANVAS, DARK_1, DARK_2, BLACK] = hexList("ffffff f2f2f7 1c1c1e 2c2c2e 000000");
+  const HARD_MIXES = [
+    [[...hexList(LIGHT_WASH), ...kept], WHITE, 0.08, 0.12],
+    [[...hexList(DARK_WASH), ...kept], DARK_1, 0.14, 0.18],
+    // 只认组件库实际用的几档比例，放宽成连续区间会把 #3b82f6 这类别的蓝也放过
+    ...[0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8].map((t) => [[...hexList(DERIVED_FROM), ...kept], WHITE, t - 0.015, t + 0.015]),
+    ...[0.8, 0.85].map((t) => [[...hexList(DERIVED_FROM), ...kept], BLACK, t - 0.015, t + 0.015]),
+  ];
+  const anyHue = [...systemColors, ...darkText];
+  const CSS_MIXES = [WHITE, CANVAS, DARK_1, DARK_2, BLACK].map((base) => [anyHue, base, 0.03, 1]);
+  const paletteMemo = new Map();
+  function inPalette(c, { mixed = false, glyph = false } = {}) {
+    const key = `${toHex(c)} ${mixed} ${glyph}`;
+    if (!paletteMemo.has(key)) {
+      const lab = toOklab(c);
+      paletteMemo.set(
+        key,
+        near(solid, lab) ||
+          (glyph && near(darkTextLab, lab)) ||
+          (mixed ? CSS_MIXES : HARD_MIXES).some(([hues, base, from, to]) => hues.some((hue) => onMixLine(c, hue, base, from, to))),
+      );
+    }
+    return paletteMemo.get(key);
   }
 
   // 渐变底：取出所有色标，文字对比度按最差的一个色标算；带图片的渐变无法判断
@@ -402,6 +483,66 @@
     }
   }
 
+  // ---------- 配色：列出 iOS 26 色板以外的颜色 ----------
+  // 半透明颜色按它本来的颜色算，不按叠加后的结果；照片、视频、画布和内嵌页面里的颜色读不到，也不需要换
+  const offPalette = new Map();
+  const classicLook = root.dataset.fdLook === "classic";
+  // 底座里刻意保留的拟物色：头像、应用图标、天气与音乐小组件、活动圆环
+  const DECORATIVE = ".fd-avatar, .fd-appicon, .fd-widget--sky, .fd-widget--music, .fd-ring, .fd-legend";
+  const RE_COLORS = /(?:rgba?|color|oklab|oklch)\([^)]*\)/g;
+  const record = (value, role, el, area = 0) => {
+    const c = parseColor(value);
+    if (!c || c.a < 0.03) return;
+    // 半透明的浅染本来就取自深色文字值（16%），所以也按文字的范围认
+    const glyph = role === "文字" || role === "图形" || c.a < 0.3;
+    if (inPalette(c, { mixed: value.startsWith("color("), glyph })) return;
+    const key = toHex(c);
+    const entry = offPalette.get(key) || { roles: new Map(), n: 0, area: 0, examples: [] };
+    entry.n += 1;
+    entry.roles.set(role, (entry.roles.get(role) || 0) + 1);
+    entry.area += area;
+    if (entry.examples.length < 2) entry.examples.push(describe(el));
+    offPalette.set(key, entry);
+  };
+  const pageBox = Math.max(1, root.scrollWidth * root.scrollHeight);
+  if (!classicLook) {
+    for (const el of [root, document.body, ...all]) {
+      if (el.matches(".fd-wallpaper") || el.closest(DECORATIVE)) continue; // 壁纸只跳过它自己，上面的控件照查
+      const canvas = el === root || el === document.body;
+      const rect = canvas ? null : rendered(el);
+      if (!canvas && (!rect || opacityOf(el) < 0.05)) continue;
+      const area = canvas ? pageBox : rect.width * rect.height;
+      const own = css(el);
+      for (const pseudo of [null, "::before", "::after"]) {
+        const style = pseudo ? getComputedStyle(el, pseudo) : own;
+        if (pseudo && (style.content === "none" || style.content === "normal")) continue;
+        const name = pseudo ? "伪元素" : "";
+        const masked = (style.maskImage || style.webkitMaskImage || "none") !== "none"; // 用遮罩画的图标
+        record(style.backgroundColor, masked ? "图形" : `${name}背景`, el, pseudo || masked ? 0 : area);
+        for (const stop of style.backgroundImage.match(RE_COLORS) || []) record(stop, `${name}渐变`, el);
+        for (const shade of style.boxShadow.match(RE_COLORS) || []) record(shade, `${name}阴影`, el);
+        const edges = ["Top", "Right", "Bottom", "Left"].filter(
+          (side) => parseFloat(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== "none",
+        );
+        for (const edge of new Set(edges.map((side) => style[`border${side}Color`]))) record(edge, `${name}描边`, el);
+      }
+      const hasText = [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+      const isField = el.matches("textarea, select, input:not([type=range], [type=checkbox], [type=radio], [type=color], [type=file])");
+      if (hasText || isField) record(own.color, "文字", el);
+    }
+    for (const el of document.body.querySelectorAll("svg, svg :is(path, rect, circle, ellipse, line, polyline, polygon, text, stop)")) {
+      const svg = el.ownerSVGElement || el;
+      if (svg.closest(DECORATIVE) || !rendered(svg) || opacityOf(svg) < 0.05) continue;
+      const style = css(el);
+      if (el === svg) {
+        if (el.querySelector("use")) record(style.color, "图形", el); // 图标用 currentColor 画
+      } else if (el.matches("stop")) record(style.stopColor, "图形", svg);
+      else if (!el.closest("symbol, defs, clipPath, mask")) {
+        for (const paint of [style.fill, style.stroke]) if (/^(rgb|color|okl)/.test(paint)) record(paint, "图形", svg);
+      }
+    }
+  }
+
   // ---------- 可点目标 ----------
   const TARGETS = [
     "a[href]", "button", 'input:not([type="hidden"])', "select", "textarea", "summary",
@@ -468,6 +609,11 @@
   if (areaRatio > LIMITS.saturatedArea) {
     summary.push(`高饱和色块约占页面 ${Math.round(areaRatio * 100)}%，建议不超过 ${LIMITS.saturatedArea * 100}%`);
   }
+  if (offPalette.size) {
+    summary.push(
+      `${offPalette.size} 种颜色不在 iOS 26 色板里（见 counts.offPalette）；改造已有项目时照 references/recolor.md 换掉，留下的逐条写明理由`,
+    );
+  }
   const boldShare = textCount ? boldCount / textCount : 0;
   if (textCount >= 8 && boldShare > LIMITS.boldShare) {
     summary.push(`24px 以下的粗体文字占 ${Math.round(boldShare * 100)}%，建议不超过 ${LIMITS.boldShare * 100}%：只给真正的重点加粗`);
@@ -525,6 +671,17 @@
       shadows: [...shadows].sort(byCount).map(([value, v]) => `${v.n} 处：${value.slice(0, 80)}`),
       neutralTextColors: toObject(neutralText),
       colorTextHues: toObject(colorHues),
+      offPalette: classicLook
+        ? "（经典外观，不按 iOS 26 色板检查）"
+        : Object.fromEntries(
+            [...offPalette]
+              .sort((a, b) => b[1].area - a[1].area || b[1].n - a[1].n)
+              .map(([hex, v]) => {
+                const roles = [...v.roles].map(([role, n]) => `${role} ${n} 处`).join("、");
+                const share = Math.round((v.area / pageBox) * 100);
+                return [hex, `${roles}${share ? `，约占页面 ${Math.min(100, share)}%` : ""}，如 ${v.examples.join("、")}`];
+              }),
+          ),
       saturatedAreaPct: Math.round(areaRatio * 1000) / 10,
       boldTextPct: Math.round(boldShare * 1000) / 10,
       widgets: widgetMode ? widgetRows : "（页面小组件少于 3 个，按整屏统计）",

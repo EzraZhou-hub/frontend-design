@@ -77,7 +77,7 @@ body { margin: 0; }
   max-inline-size: 26rem;
   margin-inline: auto;
   padding: .875rem var(--fd-space-4) .875rem .875rem;
-  border-radius: var(--fd-radius-large);
+  border-radius: var(--fd-radius-widget);
 }
 
 .banner__icon {

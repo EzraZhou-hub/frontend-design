@@ -13,7 +13,7 @@
  *   滑动行       data-fd-swipe                                          左右滑出操作、滑过一半执行、键盘方向键等价操作
  *   页面栈       data-fd-stack  data-fd-push="id"  data-fd-pop          推入/返回动画、左缘滑动返回、焦点管理
  *   标签页       data-fd-tabs（放在 .fd-tabbar 上）                      切换面板、保留各自滚动位置、再点一次回到顶部
- *                iOS 26 外观下手机向下滚动时收成圆按钮；data-fd-minimize="off" 关闭
+ *                手机上向下滚动时收成圆按钮（经典外观不收）；data-fd-minimize="off" 关闭
  *   灵动岛       FD.island.set('compact' | 'expanded' | 'hidden')
  *   横幅         FD.banner({ title, text, icon, onClick })
  *   滚轮选择器   .fd-wheel[data-fd-wheel]
@@ -1156,13 +1156,14 @@
   };
   FD.stack = getStack;
 
-  /* iOS 26 外观（data-fd-look="ios26"）：手机上向下滚动，标签栏收成一个圆按钮；
-   * 向上滚动、回到顶部、换页、点按它时恢复。不需要时在标签栏上写 data-fd-minimize="off"。 */
+  /* iOS 26 外观（默认）：手机上向下滚动，标签栏收成一个圆按钮；
+   * 向上滚动、回到顶部、换页、点按它时恢复。不需要时在标签栏上写 data-fd-minimize="off"。
+   * 当前是不是这个外观，看 ios26.css 有没有给出 --fd-float-h：经典外观或没引入它时为空，标签栏就不收。 */
   const narrowMQ = matchMedia('(max-width: 47.99rem)');
   const scrollMemo = new WeakMap(); // 每个滚动容器：上次位置、本次方向的起点
   let expandCount = 0;
-  const canMinimize = (bar) => narrowMQ.matches && !!bar.closest('[data-fd-look="ios26"]')
-    && !bar.classList.contains('fd-tabbar--bar') && bar.dataset.fdMinimize !== 'off';
+  const canMinimize = (bar) => narrowMQ.matches && !bar.classList.contains('fd-tabbar--bar')
+    && bar.dataset.fdMinimize !== 'off' && !!getComputedStyle(bar).getPropertyValue('--fd-float-h');
   function expandTabbars() {
     for (const bar of doc.querySelectorAll('.fd-tabbar[data-minimized]')) bar.removeAttribute('data-minimized');
     expandCount += 1; // 展开后要重新滚过一段才再收起

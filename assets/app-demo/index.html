@@ -131,8 +131,8 @@
             <h1 class="fd-visually-hidden">控制中心</h1>
             <div class="fd-cc">
               <div class="fd-cc__tile fd-cc__tile--2x2 fd-cc__cluster" role="group" aria-label="连接">
-                <button class="fd-cc__round" style="--c:#e8710a" type="button" aria-pressed="false" data-cc="airplane" aria-label="飞行模式"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-airplane"/></svg></button>
-                <button class="fd-cc__round" style="--c:#248a3d" type="button" aria-pressed="true" data-cc="cellular" aria-label="蜂窝网络"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-antenna"/></svg></button>
+                <button class="fd-cc__round" style="--c:var(--fd-warning)" type="button" aria-pressed="false" data-cc="airplane" aria-label="飞行模式"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-airplane"/></svg></button>
+                <button class="fd-cc__round" style="--c:var(--fd-success)" type="button" aria-pressed="true" data-cc="cellular" aria-label="蜂窝网络"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-antenna"/></svg></button>
                 <button class="fd-cc__round" type="button" aria-pressed="true" data-cc="wifi" aria-label="无线局域网"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-wifi"/></svg></button>
                 <button class="fd-cc__round" type="button" aria-pressed="false" data-cc="bluetooth" aria-label="蓝牙"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-bluetooth"/></svg></button>
               </div>
@@ -147,13 +147,13 @@
                   <button type="button" data-music="next" aria-label="下一首"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-forward-fill"/></svg></button>
                 </div>
               </div>
-              <div class="fd-cc__tile fd-cc__tile--1x1"><button class="fd-cc__button" style="--c:#d70015" type="button" aria-pressed="false" data-cc="lock"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-lock"/></svg><span class="fd-visually-hidden">锁定屏幕方向</span></button></div>
+              <div class="fd-cc__tile fd-cc__tile--1x1"><button class="fd-cc__button" style="--c:var(--fd-danger)" type="button" aria-pressed="false" data-cc="lock"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-lock"/></svg><span class="fd-visually-hidden">锁定屏幕方向</span></button></div>
               <div class="fd-cc__tile fd-cc__tile--1x1"><button class="fd-cc__button" type="button" data-cc="calculator" data-fd-sheet-open="sheet-calc"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-calculator"/></svg><span class="fd-visually-hidden">计算器</span></button></div>
               <div class="fd-cc__tile fd-cc__tile--1x2"><div class="fd-vslider" aria-label="亮度" aria-valuenow="65" style="--p:65%"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-sun"/></svg></span><span class="fd-vslider__fill"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-sun"/></svg></span></span></div></div>
               <div class="fd-cc__tile fd-cc__tile--1x2"><div class="fd-vslider" aria-label="音量" aria-valuenow="40" style="--p:40%"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-volume"/></svg></span><span class="fd-vslider__fill"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-volume"/></svg></span></span></div></div>
-              <div class="fd-cc__tile fd-cc__tile--2x1"><button class="fd-cc__button cc-wide" style="--c:#5856d6" type="button" aria-pressed="false" data-cc="focus"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-moon-fill"/></svg><span>专注模式</span></button></div>
-              <div class="fd-cc__tile fd-cc__tile--2x1"><button class="fd-cc__button cc-wide" style="--c:#007aff" type="button" aria-pressed="false" data-cc="flashlight"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-flashlight"/></svg><span>手电筒</span></button></div>
-              <div class="fd-cc__tile fd-cc__tile--2x1"><button class="fd-cc__button cc-wide" style="--c:#c93400" type="button" aria-pressed="false" data-cc="timer"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-timer"/></svg><span>计时器</span></button></div>
+              <div class="fd-cc__tile fd-cc__tile--2x1"><button class="fd-cc__button cc-wide" style="--c:#6155f5" type="button" aria-pressed="false" data-cc="focus"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-moon-fill"/></svg><span>专注模式</span></button></div>
+              <div class="fd-cc__tile fd-cc__tile--2x1"><button class="fd-cc__button cc-wide" style="--c:var(--fd-tint)" type="button" aria-pressed="false" data-cc="flashlight"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-flashlight"/></svg><span>手电筒</span></button></div>
+              <div class="fd-cc__tile fd-cc__tile--2x1"><button class="fd-cc__button cc-wide" style="--c:var(--fd-warning)" type="button" aria-pressed="false" data-cc="timer"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-timer"/></svg><span>计时器</span></button></div>
             </div>
             <p class="fd-footnote cc-hint">拖动竖条调节亮度与音量，也可以聚焦后用方向键。</p>
           </div>
@@ -197,17 +197,17 @@
                   <span class="fd-tile fd-tile--pink" aria-hidden="true"><svg><use href="#fd-i-sparkles"/></svg></span>
                   <div class="fd-row__copy" style="flex-basis:3.5em"><span class="fd-row__title" id="tint-label">强调色</span></div>
                   <div class="tint-picker fd-row__control" role="radiogroup" aria-labelledby="tint-label">
-                    <span class="tint-dot" style="--dot:#0071e3"><input type="radio" name="tint" value="" aria-label="蓝色" checked></span>
-                    <span class="tint-dot" style="--dot:#5856d6"><input type="radio" name="tint" value="indigo" aria-label="靛蓝"></span>
-                    <span class="tint-dot" style="--dot:#1e7b37"><input type="radio" name="tint" value="green" aria-label="绿色"></span>
-                    <span class="tint-dot" style="--dot:#c93400"><input type="radio" name="tint" value="orange" aria-label="橙色"></span>
-                    <span class="tint-dot" style="--dot:#c8114f"><input type="radio" name="tint" value="pink" aria-label="粉色"></span>
+                    <span class="tint-dot" style="--dot:#1e6ef4"><input type="radio" name="tint" value="" aria-label="蓝色" checked></span>
+                    <span class="tint-dot" data-fd-tint="indigo"><input type="radio" name="tint" value="indigo" aria-label="靛蓝"></span>
+                    <span class="tint-dot" data-fd-tint="green"><input type="radio" name="tint" value="green" aria-label="绿色"></span>
+                    <span class="tint-dot" data-fd-tint="orange"><input type="radio" name="tint" value="orange" aria-label="橙色"></span>
+                    <span class="tint-dot" data-fd-tint="pink"><input type="radio" name="tint" value="pink" aria-label="粉色"></span>
                   </div>
                 </div>
                 <div class="fd-row">
                   <span class="fd-tile fd-tile--teal" aria-hidden="true"><svg><use href="#fd-i-drop"/></svg></span>
-                  <div class="fd-row__copy"><label for="look-ios26">iOS 26 外观</label><p id="look-note">浮动玻璃栏与大圆角</p></div>
-                  <span class="fd-switch fd-row__control"><input type="checkbox" role="switch" id="look-ios26" autocomplete="off" aria-describedby="look-note"><span class="fd-switch__track" aria-hidden="true"></span></span>
+                  <div class="fd-row__copy"><label for="look-classic">经典外观</label><p id="look-note">通栏标签栏与小圆角</p></div>
+                  <span class="fd-switch fd-row__control"><input type="checkbox" role="switch" id="look-classic" autocomplete="off" aria-describedby="look-note"><span class="fd-switch__track" aria-hidden="true"></span></span>
                 </div>
               </div>
             </section>
@@ -319,7 +319,7 @@
   <!-- 灵动岛式实时提示：计时器运行时显示 -->
   <div class="fd-island" popover="manual" data-state="hidden" aria-label="计时器实时活动">
     <button class="fd-island__compact" type="button" aria-expanded="false" aria-label="展开计时器">
-      <svg class="fd-icon" aria-hidden="true" style="color:#ff9f0a"><use href="#fd-i-timer"/></svg>
+      <svg class="fd-icon" aria-hidden="true" style="color:#ff9230"><use href="#fd-i-timer"/></svg>
       <span class="fd-numeric" data-island="time">10:00</span>
     </button>
     <div class="fd-island__expanded">
@@ -328,7 +328,7 @@
       <div class="island-actions">
         <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#3a3a3c" type="button" data-fd-island-collapse aria-label="收起"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-up"/></svg></button>
         <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#3a3a3c" type="button" data-timer="reset" aria-label="结束计时"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-xmark"/></svg></button>
-        <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#ff9f0a;--on:#000" type="button" data-timer="toggle" aria-label="暂停计时"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-pause-fill"/></svg></button>
+        <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#ff9230;--on:#000" type="button" data-timer="toggle" aria-label="暂停计时"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-pause-fill"/></svg></button>
       </div>
     </div>
   </div>
@@ -368,10 +368,10 @@
       <section class="fd-section" aria-labelledby="w-hourly">
         <h3 class="fd-section__header" id="w-hourly">逐小时预报</h3>
         <div class="fd-group"><div class="fd-hourly" role="list">
-          <div role="listitem"><span class="fd-footnote fd-secondary">现在</span><svg class="fd-icon" aria-hidden="true" style="--fd-icon-a:#ff9f0a;--fd-icon-b:var(--fd-text-2)"><use href="#fd-i-cloud-sun"/></svg><strong>24°</strong></div>
-          <div role="listitem"><span class="fd-footnote fd-secondary">15</span><svg class="fd-icon" aria-hidden="true" style="--fd-icon-a:#ff9f0a;--fd-icon-b:var(--fd-text-2)"><use href="#fd-i-cloud-sun"/></svg><strong>26°</strong></div>
-          <div role="listitem"><span class="fd-footnote fd-secondary">16</span><svg class="fd-icon" aria-hidden="true" style="color:#ff9f0a"><use href="#fd-i-sun"/></svg><strong>27°</strong></div>
-          <div role="listitem"><span class="fd-footnote fd-secondary">17</span><svg class="fd-icon" aria-hidden="true" style="color:#ff9f0a"><use href="#fd-i-sun"/></svg><strong>26°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">现在</span><svg class="fd-icon" aria-hidden="true" style="--fd-icon-a:var(--fd-orange);--fd-icon-b:var(--fd-text-2)"><use href="#fd-i-cloud-sun"/></svg><strong>24°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">15</span><svg class="fd-icon" aria-hidden="true" style="--fd-icon-a:var(--fd-orange);--fd-icon-b:var(--fd-text-2)"><use href="#fd-i-cloud-sun"/></svg><strong>26°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">16</span><svg class="fd-icon" aria-hidden="true" style="color:var(--fd-orange)"><use href="#fd-i-sun"/></svg><strong>27°</strong></div>
+          <div role="listitem"><span class="fd-footnote fd-secondary">17</span><svg class="fd-icon" aria-hidden="true" style="color:var(--fd-orange)"><use href="#fd-i-sun"/></svg><strong>26°</strong></div>
           <div role="listitem"><span class="fd-footnote fd-secondary">18</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-cloud"/></svg><strong>24°</strong></div>
           <div role="listitem"><span class="fd-footnote fd-secondary">19</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-cloud-rain"/></svg><strong>22°</strong></div>
           <div role="listitem"><span class="fd-footnote fd-secondary">20</span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-moon"/></svg><strong>21°</strong></div>
@@ -600,9 +600,9 @@
       <div class="fd-widget__head"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-house-fill"/></svg><span>家居</span></div>
       <div class="fd-home">
         <button class="fd-tilebtn" type="button" aria-pressed="true" style="--c:#ffcc00;--on:#1d1d1f"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-lightbulb-fill"/></svg><span>客厅灯<small data-state>开</small></span></button>
-        <button class="fd-tilebtn" type="button" aria-pressed="false" style="--c:#0071e3"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-snowflake"/></svg><span>空调<small data-state>关</small></span></button>
-        <button class="fd-tilebtn" type="button" aria-pressed="false" style="--c:#0f7f95"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-window"/></svg><span>窗帘<small data-state>关</small></span></button>
-        <button class="fd-tilebtn" type="button" aria-pressed="true" style="--c:#5856d6"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-drop-fill"/></svg><span>加湿器<small data-state>开</small></span></button>
+        <button class="fd-tilebtn" type="button" aria-pressed="false" style="--c:var(--fd-tint)"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-snowflake"/></svg><span>空调<small data-state>关</small></span></button>
+        <button class="fd-tilebtn" type="button" aria-pressed="false" style="--c:#008198"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-window"/></svg><span>窗帘<small data-state>关</small></span></button>
+        <button class="fd-tilebtn" type="button" aria-pressed="true" style="--c:#6155f5"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-drop-fill"/></svg><span>加湿器<small data-state>开</small></span></button>
       </div>
     </article>
   </template>

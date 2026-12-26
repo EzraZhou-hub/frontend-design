@@ -21,14 +21,14 @@
 
 | 文件 | 内容 | 何时需要 |
 | --- | --- | --- |
-| [tokens.css](../assets/starter/tokens.css) | 表面、文字、分隔线、强调色、语义色和系统色板；字体栈与字号阶梯；4/8 间距；五档圆角；三档阴影；导航栏与玻璃材质；时长、缓出与弹簧曲线；亮暗主题、强调色预设、紧凑密度 | 总是 |
+| [tokens.css](../assets/starter/tokens.css) | iOS 26 配色：表面、文字、分隔线、强调色、语义色和系统色板；字体栈与字号阶梯；4/8 间距；五档圆角；三档阴影；导航栏与玻璃材质；时长、缓出与弹簧曲线；亮暗主题、强调色预设、紧凑密度，以及经典外观的旧配色与圆角 | 总是 |
 | [components.css](../assets/starter/components.css) | 排版类、图标、按压反馈、页面容器、导航栏与大标题、栏按钮与返回、内嵌分组与行、彩色图标底、条件展开区、开关、分段控件、按钮、输入框、选择框、侧栏链接、玻璃、对话框、状态与徽标 | 总是 |
 | [components.js](../assets/starter/components.js) | 条件区的展开收起与回焦、原生对话框回焦、导航栏随滚动折叠 | 总是 |
 | [patterns.css](../assets/starter/patterns.css) | 标签栏、搜索栏、滑块、步进器、加载、圆环、圆形复选框、头像、横幅、灵动岛、底部弹层、菜单、警告框、滚轮、滑动行、应用外壳与页面栈、空状态 | 有弹层、菜单、手势、标签栏时 |
 | [interactions.js](../assets/starter/interactions.js) | 上述组件的全部行为与弹簧动画（[接线说明](interactions.md)） | 同上 |
 | [icons.js](../assets/starter/icons.js) | 110 个自绘线性图标（含实心版），注入 SVG 精灵 | 用到图标时 |
 | [widgets.css](../assets/starter/widgets.css) | 小组件网格与十种小组件、控制中心磁贴、编辑模式（[说明](widgets.md)） | 有小组件或磁贴时 |
-| [ios26.css](../assets/starter/ios26.css) | 可选的 [iOS 26 外观](#ios-26-外观可选)：浮动胶囊标签栏、栏上的玻璃按钮、更大的圆角 | 用户要这个外观时 |
+| [ios26.css](../assets/starter/ios26.css) | [iOS 26 外观](#ios-26-外观默认)的形状与玻璃：浮动胶囊标签栏、栏上的玻璃按钮、胶囊形的分段控件和搜索框 | 总是，排在上面几个样式之后 |
 | [manifest.webmanifest](../assets/starter/manifest.webmanifest) 与 `app-icons/` | 添加到主屏幕用的清单和占位图标（见[添加到主屏幕](#添加到主屏幕)） | 应用模式 |
 
 所有脚本是普通 script，不依赖构建，双击打开 html 也能用；图标精灵由脚本注入，不需要网络请求。变量只作用在带 `data-fd-theme` 的元素及其后代，文字颜色已按 AA 校验。
@@ -36,28 +36,53 @@
 ### 主题、强调色与密度
 
 - `data-fd-theme="auto"` 跟随系统；`light`、`dark` 明确选择。若新页面需要两种模式，逐一下测正文、辅助信息、表面边界、控件选中和焦点、错误消息及对话框遮罩。深色主题依靠字色、表面和边线建立结构，有图片时另查图标和图片的可读性。
-- `data-fd-tint="indigo | green | orange | pink | graphite"` 换强调色预设；品牌色照[色彩与材质](color-material.md#强调色)的规则写三项变量。
+- `data-fd-tint="indigo | green | orange | pink | graphite"` 换强调色预设。用户要用品牌色时，照[色彩与材质](color-material.md#强调色)的规则写三项变量。
 - `data-fd-density="compact"` 用于桌面工作台和数据表：行高 36px，正文 15px，输入框仍保持 16px。
-- 在项目自己的样式里覆盖变量，重点调整强调色、字形与密度。覆盖颜色时同时看画布、表面、强调和焦点的组合；组件里不写死颜色和尺寸。
+- 在项目自己的样式里覆盖变量，重点调整字形与密度，颜色保持默认的 iOS 26 值。确实要改颜色时，同时看画布、表面、强调和焦点的组合；组件里不写死颜色和尺寸。
+- 底座用到已有项目里时，先按[换配色](recolor.md)把项目自己的颜色变量也换过来，免得底座组件和原有页面各是一套颜色。
 
-### iOS 26 外观（可选）
+### iOS 26 外观（默认）
 
-默认是经典外观：通栏标签栏、栏上没有底色的按钮、10–22px 圆角。用户点名要 iOS 26、液态玻璃（Liquid Glass）或「最新系统的样子」时才打开，两步：
+按顺序引入样式就是 iOS 26（液态玻璃，Liquid Glass）的样子，不用写额外的属性：
 
 ```html
-<link rel="stylesheet" href="ios26.css">      <!-- 排在 tokens、components、patterns、widgets 之后，项目自己的样式之前 -->
-<html lang="zh-CN" data-fd-theme="auto" data-fd-look="ios26">
+<html lang="zh-CN" data-fd-theme="auto">
+<link rel="stylesheet" href="tokens.css">      <!-- 配色、圆角 -->
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="patterns.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="ios26.css">       <!-- 形状与玻璃；项目自己的样式排在它后面 -->
 ```
 
-| 部位 | 变化 | 需要的写法 |
+| 部位 | 样子 | 需要的写法 |
 | --- | --- | --- |
-| 标签栏 | 浮在内容上的玻璃胶囊；手机上向下滚动收成起始侧的圆按钮，向上滚动或点它恢复 | 收缩需要 interactions.js；`.fd-tabbar` 上 `data-fd-minimize="off"` 保持展开，`fd-tabbar--bar` 保持经典通栏 |
+| 标签栏 | 浮在内容上的玻璃胶囊；手机上向下滚动收成起始侧的圆按钮，向上滚动或点它恢复 | 收缩需要 interactions.js；`.fd-tabbar` 上 `data-fd-minimize="off"` 保持展开，`fd-tabbar--bar` 改成通栏 |
 | 导航栏 | 同一侧的按钮合在一块玻璃里；内容滚到栏下是渐隐模糊，不再铺底色和发丝线 | 按钮放进 `.fd-navbar__leading` / `__trailing` |
 | 返回按钮 | 只画箭头，上一级名字留给读屏 | 文字写在 `.fd-navbar__back-label` 里 |
 | 主要操作 | `fd-bar-button--bold`（完成、发送）整块填强调色 | — |
-| 圆角 | 分组、卡片、小组件、弹层、菜单、警告框加大；分段控件和搜索框变胶囊 | 自己的样式用 `--fd-radius-*`，会一起变 |
+| 圆角 | 输入框 14px、分组和菜单 26px、小组件 28px、警告框 32px、卡片和对话框 34px、弹层 38px；分段控件和搜索框是胶囊 | 自己的样式用 `--fd-radius-*`，切换外观时会一起变 |
+| 配色 | iOS 26 系统色板，正文近黑，强调色是系统蓝 | 自己的样式用 `--fd-*` 颜色变量，不写死色值 |
 
 自己加的浮动控件（底部工具栏等）照 [演示应用的 app.css](../assets/app-demo/app.css) 里 `.fd-toolbar` 的写法。和系统的差别：没有玻璃折射（Safari 做不到），玻璃也不会按背后内容的明暗自动换色，所以标签栏比系统的更实一些。
+
+### 经典外观（按需）
+
+用户点名要经典或旧版 iOS、iOS 18 及更早的样子，或者说不要液态玻璃时才用。在 `<html>` 上加一个属性，配色、圆角和栏的样子会一起换回去，页面结构不用改：
+
+```html
+<html lang="zh-CN" data-fd-theme="auto" data-fd-look="classic">
+```
+
+| 部位 | 经典外观的样子 |
+| --- | --- |
+| 标签栏 | 手机上通栏贴底，49px 加安全区，不随滚动收起；≥768px 是浮动胶囊 |
+| 导航栏 | 内容滚到栏下时铺半透明底色和发丝线；按钮没有底色，用强调色；返回按钮带上一页的名字 |
+| 圆角 | 输入框、分段控件和搜索框 10px，分组和菜单 14px，警告框 16px，卡片、小组件和弹层 22px |
+| 配色 | iOS 18 及更早的系统色，数值在 tokens.css 的「经典外观」一段 |
+
+- 属性要写在 `<html>` 上，写在别的元素上不起作用。
+- 只想要通栏标签栏、其余保持 iOS 26 时，不用切换外观，给 `.fd-tabbar` 加 `fd-tabbar--bar`。
+- 用旧版底座做的项目换上新底座后会变成 iOS 26 的样子，要保持原样就加这个属性。原来写的 `data-fd-look="ios26"` 留着不影响。
 
 ### 图标
 

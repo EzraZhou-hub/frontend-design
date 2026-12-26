@@ -42,7 +42,7 @@
     <header class="fd-page-header">
       <p class="fd-eyebrow">组件库 · 测试台</p>
       <h1 class="fd-large-title" id="page-title">交互组件</h1>
-      <p class="fd-lede">所有组件都支持触摸、鼠标和键盘操作。亮暗主题可从右上角切换。</p>
+      <p class="fd-lede">所有组件都支持触摸、鼠标和键盘操作。亮暗主题和经典外观可从右上角切换。</p>
     </header>
 
     <section class="fd-section" aria-labelledby="s-btn">
@@ -157,12 +157,12 @@
         <div class="fd-swipe" data-fd-swipe>
           <div class="fd-swipe__track">
             <div class="fd-swipe__actions fd-swipe__actions--leading">
-              <button class="fd-swipe__action" style="--c:var(--fd-blue)" type="button"><span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-envelope"/></svg>已读</span></button>
+              <button class="fd-swipe__action" style="--c:var(--fd-tint)" type="button"><span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-envelope"/></svg>已读</span></button>
             </div>
             <div class="fd-swipe__content fd-row" tabindex="0"><div class="fd-row__copy"><span class="fd-row__title">周会纪要</span><p>向左或向右滑动，也可以聚焦后按方向键。</p></div></div>
             <div class="fd-swipe__actions fd-swipe__actions--trailing">
-              <button class="fd-swipe__action" style="--c:#c93400" type="button"><span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-flag"/></svg>标记</span></button>
-              <button class="fd-swipe__action" style="--c:#d70015" type="button" data-fd-swipe-commit><span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-trash"/></svg>删除</span></button>
+              <button class="fd-swipe__action" style="--c:var(--fd-warning)" type="button"><span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-flag"/></svg>标记</span></button>
+              <button class="fd-swipe__action" style="--c:var(--fd-danger)" type="button" data-fd-swipe-commit><span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-trash"/></svg>删除</span></button>
             </div>
           </div>
         </div>
@@ -170,7 +170,7 @@
           <div class="fd-swipe__track">
             <div class="fd-swipe__content fd-row" tabindex="0"><div class="fd-row__copy"><span class="fd-row__title">设计评审</span><p>滑过一半会直接执行「删除」。</p></div></div>
             <div class="fd-swipe__actions fd-swipe__actions--trailing">
-              <button class="fd-swipe__action" style="--c:#d70015" type="button" data-fd-swipe-commit><span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-trash"/></svg>删除</span></button>
+              <button class="fd-swipe__action" style="--c:var(--fd-danger)" type="button" data-fd-swipe-commit><span><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-trash"/></svg>删除</span></button>
             </div>
           </div>
         </div>
@@ -202,15 +202,15 @@
       <div class="tile-demo fd-wallpaper">
         <div class="fd-cc demo">
           <div class="fd-cc__tile fd-cc__tile--2x2 fd-cc__cluster">
-            <button class="fd-cc__round" style="--c:#e8710a" type="button" aria-pressed="false" aria-label="飞行模式"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-airplane"/></svg></button>
-            <button class="fd-cc__round" style="--c:#248a3d" type="button" aria-pressed="true" aria-label="蜂窝网络"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-antenna"/></svg></button>
+            <button class="fd-cc__round" style="--c:var(--fd-warning)" type="button" aria-pressed="false" aria-label="飞行模式"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-airplane"/></svg></button>
+            <button class="fd-cc__round" style="--c:var(--fd-success)" type="button" aria-pressed="true" aria-label="蜂窝网络"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-antenna"/></svg></button>
             <button class="fd-cc__round" type="button" aria-pressed="true" aria-label="无线局域网"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-wifi"/></svg></button>
             <button class="fd-cc__round" type="button" aria-pressed="false" aria-label="蓝牙"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-bluetooth"/></svg></button>
           </div>
           <div class="fd-cc__tile fd-cc__tile--1x2"><div class="fd-vslider" aria-label="亮度" aria-valuenow="65" style="--p:65%"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-sun"/></svg></span><span class="fd-vslider__fill"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-sun"/></svg></span></span></div></div>
           <div class="fd-cc__tile fd-cc__tile--1x2"><div class="fd-vslider" aria-label="音量" aria-valuenow="30" style="--p:30%"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-volume"/></svg></span><span class="fd-vslider__fill"><span class="fd-vslider__icon"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-volume"/></svg></span></span></div></div>
-          <div class="fd-cc__tile fd-cc__tile--1x1"><button class="fd-cc__button" style="--c:#c93400" type="button" aria-pressed="false"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-flashlight"/></svg><span class="fd-visually-hidden">手电筒</span></button></div>
-          <div class="fd-cc__tile fd-cc__tile--1x1"><button class="fd-cc__button" style="--c:#5856d6" type="button" aria-pressed="true"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-moon"/></svg><span class="fd-visually-hidden">专注模式</span></button></div>
+          <div class="fd-cc__tile fd-cc__tile--1x1"><button class="fd-cc__button" style="--c:var(--fd-warning)" type="button" aria-pressed="false"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-flashlight"/></svg><span class="fd-visually-hidden">手电筒</span></button></div>
+          <div class="fd-cc__tile fd-cc__tile--1x1"><button class="fd-cc__button" style="--c:#6155f5" type="button" aria-pressed="true"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-moon"/></svg><span class="fd-visually-hidden">专注模式</span></button></div>
         </div>
       </div>
     </section>
@@ -256,15 +256,15 @@
 
   <div class="fd-island" popover="manual" data-state="hidden" aria-label="计时器实时活动">
     <button class="fd-island__compact" type="button" aria-expanded="false" aria-label="展开计时器">
-      <svg class="fd-icon" aria-hidden="true" style="color:#ff9f0a"><use href="#fd-i-timer"/></svg>
+      <svg class="fd-icon" aria-hidden="true" style="color:#ff9230"><use href="#fd-i-timer"/></svg>
       <span class="fd-numeric">09:58</span>
     </button>
     <div class="fd-island__expanded">
-      <p style="margin:0;font-size:var(--fd-size-footnote);color:#ff9f0a;font-weight:600">计时器</p>
+      <p style="margin:0;font-size:var(--fd-size-footnote);color:#ff9230;font-weight:600">计时器</p>
       <p style="margin:.125rem 0 0;font-size:2.25rem;font-weight:300;line-height:1.1" class="fd-numeric">09:58</p>
       <div style="display:flex;gap:.5rem;margin-block-start:.5rem">
         <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#3a3a3c" type="button" data-fd-island-collapse aria-label="收起"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-up"/></svg></button>
-        <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#ff9f0a;--on:#000" type="button" aria-label="暂停"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-pause-fill"/></svg></button>
+        <button class="fd-roundbtn fd-roundbtn--sm" style="--c:#ff9230;--on:#000" type="button" aria-label="暂停"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-pause-fill"/></svg></button>
       </div>
     </div>
   </div>
@@ -273,6 +273,9 @@
     <button class="fd-menu__item" role="menuitemradio" aria-checked="true" data-value="auto" data-group="theme" type="button">跟随系统</button>
     <button class="fd-menu__item" role="menuitemradio" aria-checked="false" data-value="light" data-group="theme" type="button">浅色</button>
     <button class="fd-menu__item" role="menuitemradio" aria-checked="false" data-value="dark" data-group="theme" type="button">深色</button>
+    <hr class="fd-menu__sep" role="separator">
+    <button class="fd-menu__item" role="menuitemradio" aria-checked="true" data-value="ios26" data-group="look" type="button">iOS 26</button>
+    <button class="fd-menu__item" role="menuitemradio" aria-checked="false" data-value="classic" data-group="look" type="button">经典</button>
   </div>
   <div class="fd-menu" id="menu-sort" popover="manual" aria-label="排序">
     <button class="fd-menu__item" role="menuitemradio" aria-checked="true" data-value="日期" type="button">日期</button>
@@ -364,7 +367,11 @@
     });
     document.addEventListener('fd:menu-select', (e) => {
       const { menu, value } = e.detail;
-      if (menu.id === 'menu-theme') root.dataset.fdTheme = value;
+      if (menu.id === 'menu-theme') {
+        if (value === 'classic') root.dataset.fdLook = 'classic';
+        else if (value === 'ios26') delete root.dataset.fdLook;
+        else root.dataset.fdTheme = value;
+      }
       if (menu.id === 'menu-sort') document.getElementById('sort-btn').textContent = `排序：${value}`;
       if (menu.id === 'menu-context') window.FD.banner({ title: '已选择', text: `菜单项：${value}`, icon: 'checkmark-circle-fill', color: 'var(--fd-green)' });
     });
