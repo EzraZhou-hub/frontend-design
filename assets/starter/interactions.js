@@ -14,6 +14,7 @@
  *   页面栈       data-fd-stack  data-fd-push="id"  data-fd-pop          推入/返回动画、左缘滑动返回、焦点管理
  *   标签页       data-fd-tabs（放在 .fd-tabbar 上）                      切换面板、保留各自滚动位置、再点一次回到顶部
  *                手机上向下滚动时收成圆按钮（经典外观不收）；data-fd-minimize="off" 关闭
+ *                按住或切换时选中块升起成透镜，可以左右拖（经典外观没有）；data-fd-lens="off" 关闭
  *   灵动岛       FD.island.set('compact' | 'expanded' | 'hidden')
  *   横幅         FD.banner({ title, text, icon, onClick })
  *   滚轮选择器   .fd-wheel[data-fd-wheel]
@@ -1158,12 +1159,12 @@
 
   /* iOS 26 外观（默认）：手机上向下滚动，标签栏收成一个圆按钮；
    * 向上滚动、回到顶部、换页、点按它时恢复。不需要时在标签栏上写 data-fd-minimize="off"。
-   * 当前是不是这个外观，看 ios26.css 有没有给出 --fd-float-h：经典外观或没引入它时为空，标签栏就不收。 */
+   * 当前是不是这个外观，看 ios26.css 有没有给出 --fd-float-h：经典外观或没引入它时为空，标签栏就不收，也没有透镜。 */
   const narrowMQ = matchMedia('(max-width: 47.99rem)');
   const scrollMemo = new WeakMap(); // 每个滚动容器：上次位置、本次方向的起点
   let expandCount = 0;
-  const canMinimize = (bar) => narrowMQ.matches && !bar.classList.contains('fd-tabbar--bar')
-    && bar.dataset.fdMinimize !== 'off' && !!getComputedStyle(bar).getPropertyValue('--fd-float-h');
+  const isFloating = (bar) => !bar.classList.contains('fd-tabbar--bar') && !!getComputedStyle(bar).getPropertyValue('--fd-float-h');
+  const canMinimize = (bar) => narrowMQ.matches && bar.dataset.fdMinimize !== 'off' && isFloating(bar);
   function expandTabbars() {
     for (const bar of doc.querySelectorAll('.fd-tabbar[data-minimized]')) bar.removeAttribute('data-minimized');
     expandCount += 1; // 展开后要重新滚过一段才再收起
@@ -1186,7 +1187,7 @@
     if (y <= 0) { expandTabbars(); return; }
     if (Math.abs(y - memo.from) < 24) return; // 手指的细微抖动不算
     if (memo.dir < 0) bar.removeAttribute('data-minimized');
-    else if (y > 48 && !(bar.contains(doc.activeElement) && doc.activeElement.matches(':focus-visible'))) bar.setAttribute('data-minimized', '');
+    else if (y > 48 && !bar.hasAttribute('data-lifted') && !(bar.contains(doc.activeElement) && doc.activeElement.matches(':focus-visible'))) bar.setAttribute('data-minimized', '');
   }, { capture: true, passive: true });
   // 收起时点当前标签只做展开，不当成「再点一次回到顶部」
   doc.addEventListener('click', (e) => {
@@ -1237,6 +1238,193 @@
     stack.beginSwipe(e);
   });
 
+  /* 透镜（iOS 26 外观）：按住或切换标签时，灰色选中块升起成一块玻璃，走得越快拉得越长、压得越扁，里面的图标放大，
+   * 盖到哪半边，哪半边变色；按住可以左右拖，松手才切换。落定后全部拆掉，回到 CSS 画的灰块。
+   * 变色靠两层临时复制的标签：底层是没选中的样子，透镜盖住的地方挖掉；顶层是选中的样子，只在透镜里露出来。
+   * 不需要时在标签栏上写 data-fd-lens="off"。 */
+  const plainMQ = matchMedia('(prefers-contrast: more), (forced-colors: active)');
+  const canLens = (bar) => isFloating(bar) && bar.dataset.fdLens !== 'off' && !reduced() && !plainMQ.matches
+    && !bar.hasAttribute('data-minimized')
+    && !bar.getAnimations().some((a) => /width|size/.test(a.transitionProperty || '')); // 正从圆按钮展开，位置还没定
+  /** 弹簧往前走一小步；response、damping 的含义同 FD.spring */
+  const pull = (q, goal, response, damping, dt) => {
+    const k = (2 * Math.PI) / response;
+    q.d += (k * k * (goal - q.v) - 2 * damping * k * q.d) * dt;
+    q.v += q.d * dt;
+  };
+
+  /** 给一条标签栏装上透镜，返回「去往某个标签」的函数；透镜用不了时它只记住位置，灰块照常由 CSS 滑过去 */
+  function tabLens(bar, tabs, current) {
+    const x = { v: 0, d: 0 }; // 中心的位置（px）和速度（px/s）
+    const stretch = { v: 0, d: 0 }; // 拉长的比例
+    const lift = { v: 0, d: 0 }; // 升起的程度，0 是平时的灰块
+    let at = current(); // 平时停在哪个标签上
+    let parts = null; // 升起期间的元素和尺寸
+    let grip = null; // 正按着的手指
+    let flying = false; // 还在路上
+    let aim = 0;
+    let raf = 0;
+    let then = 0;
+
+    const takeoff = () => {
+      if (parts) return true;
+      if (!at || !canLens(bar)) return false;
+      const el = doc.createElement('span');
+      el.className = 'fd-tabbar__lens';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<span class="fd-tabbar__lens-glass"></span><span class="fd-tabbar__lens-off"></span><span class="fd-tabbar__lens-on"><span></span></span>';
+      bar.append(el);
+      const box = el.getBoundingClientRect(); // 铺满标签栏，下面的位置都相对它
+      const spots = new Map(); // 每个标签的位置
+      for (const t of tabs) {
+        const r = t.getBoundingClientRect();
+        if (r.width) spots.set(t, { left: r.left - box.left, top: r.top - box.top, width: r.width, height: r.height, mid: r.left - box.left + r.width / 2 });
+      }
+      const from = spots.get(at);
+      // 标签栏没显示，或者整个应用正被缩放（弹层打开时），量出来的位置不能用
+      if (!from || Math.abs(box.width - el.offsetWidth) > 1) { el.remove(); return false; }
+      const [glass, off, on] = el.children;
+      const zoom = on.firstElementChild;
+      for (const layer of [off, zoom]) {
+        for (const [t, spot] of spots) {
+          const copy = doc.createElement('span');
+          copy.className = t.className;
+          if (layer === zoom) copy.setAttribute('aria-selected', 'true'); // 直接套用选中态的样式，项目改过也跟得上
+          copy.append(...[...t.childNodes].map((n) => n.cloneNode(true)));
+          for (const n of copy.querySelectorAll('[id]')) n.removeAttribute('id');
+          for (const k of ['left', 'top', 'width', 'height']) copy.style[k] = `${spot[k]}px`;
+          layer.append(copy);
+        }
+      }
+      parts = { el, glass, off, on, zoom, spots, W: box.width, H: box.height, wide: from.width, high: from.height, y: from.top + from.height / 2 };
+      x.v = from.mid;
+      x.d = 0;
+      draw();
+      bar.setAttribute('data-lifted', '');
+      return true;
+    };
+
+    const draw = () => {
+      const { glass, off, on, zoom, W, H, wide, high, y } = parts;
+      const up = clamp(lift.v, 0, 1);
+      const k = 1 + stretch.v;
+      const w = (wide + high * 0.15 * lift.v) * k;
+      const h = (high * (1 + lift.v / 3)) / Math.sqrt(k);
+      const l = x.v - w / 2;
+      const t = y - h / 2;
+      const r = Math.min(w, h) / 2;
+      const arc = `A${r} ${r} 0 0 1`;
+      // 玻璃先出现、灰底后退，两者重叠一段，选中块中途不会看不见
+      glass.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px;--fd-lens-glass:${Math.sqrt(up)};--fd-lens-fill:${1 - up ** 3}`;
+      off.style.clipPath = `path(evenodd, "M-20 -20H${W + 20}V${H + 20}H-20ZM${l + r} ${t}H${l + w - r}${arc} ${l + w} ${t + r}V${t + h - r}${arc} ${l + w - r} ${t + h}H${l + r}${arc} ${l} ${t + h - r}V${t + r}${arc} ${l + r} ${t}Z")`;
+      on.style.clipPath = `inset(${t}px ${W - l - w}px ${H - t - h}px ${l}px round ${r}px)`;
+      zoom.style.transformOrigin = `${x.v}px ${y}px`;
+      zoom.style.transform = `scale(${1 + 0.18 * lift.v})`;
+    };
+
+    const land = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (!parts) return;
+      parts.el.remove();
+      parts = null;
+      grip = null;
+      flying = false;
+      for (const q of [stretch, lift]) q.v = q.d = 0;
+      // 真图标的「弹一下」已经在透镜底下播过，直接停在终态
+      for (const a of bar.getAnimations({ subtree: true })) if (a.animationName === 'fd-tab-pop') a.finish();
+      bar.removeAttribute('data-lifted');
+    };
+
+    const frame = (now) => {
+      raf = 0;
+      if (!parts) return;
+      if (!parts.el.isConnected || Math.abs(parts.el.offsetWidth - parts.W) > 1) { land(); return; } // 被框架移除，或窗口变了宽度
+      const dt = clamp(now - then, 0, 40) / 1000;
+      then = now;
+      const steps = Math.max(1, Math.ceil(dt / 0.004));
+      for (let i = 0; i < steps; i += 1) {
+        const h = dt / steps;
+        const drag = grip && grip.moved;
+        pull(x, aim, drag ? 0.18 : 0.42, drag ? 1 : 0.8, h);
+        const speed = Math.abs(x.d);
+        pull(stretch, 0.34 * (1 - Math.exp(-speed / 650)), 0.3, 0.5, h);
+        if (flying && Math.abs(x.v - aim) < 9 && speed < 260) flying = false; // 快到位就落下，不等回弹走完
+        const high = grip || flying;
+        pull(lift, high ? 1 : 0, high ? 0.22 : 0.36, high ? 0.85 : 0.74, h);
+      }
+      const quiet = (q, goal, dv, dd) => Math.abs(q.v - goal) < dv && Math.abs(q.d) < dd;
+      if (!grip && !flying && quiet(x, aim, 0.05, 1) && quiet(stretch, 0, 0.002, 0.02) && quiet(lift, 0, 0.002, 0.02)) { land(); return; }
+      draw();
+      raf = requestAnimationFrame(frame);
+    };
+
+    const head = (to) => {
+      aim = to;
+      flying = Math.abs(x.v - aim) > 9;
+      if (!raf) { then = performance.now(); raf = requestAnimationFrame(frame); }
+    };
+
+    const go = (t) => {
+      if (t === at && !parts) return;
+      const ready = takeoff(); // 从原来那个标签上升起
+      at = t;
+      const spot = ready && parts.spots.get(t);
+      if (spot) head(spot.mid);
+      else land();
+    };
+
+    bar.addEventListener('pointerdown', (e) => {
+      const t = isEl(e.target) && e.target.closest('[role="tab"]');
+      if (!e.isPrimary || e.button !== 0 || !tabs.includes(t) || t.disabled || !takeoff()) return;
+      const me = { moved: false };
+      grip = me;
+      const { el, spots } = parts;
+      const box = el.getBoundingClientRect();
+      const mids = [...spots.values()].map((s) => s.mid);
+      const lo = Math.min(...mids);
+      const hi = Math.max(...mids);
+      head(spots.get(t).mid);
+      pointerSession(e, {
+        move(ev) {
+          if (grip !== me || (!me.moved && Math.abs(ev.clientX - e.clientX) < 6)) return;
+          me.moved = true;
+          const px = ev.clientX - box.left;
+          head(px < lo ? lo - rubber(lo - px, 12) : px > hi ? hi + rubber(px - hi, 12) : px);
+        },
+        up(ev) {
+          if (grip !== me) return;
+          grip = null;
+          if (ev.clientY < box.top - 32 || ev.clientY > box.bottom + 32) { go(current()); return; } // 移开了再松手：放弃
+          let to = t;
+          if (me.moved) { // 拖过之后，选离手指最近的
+            for (const [tab, s] of spots) if (!tab.disabled && Math.abs(s.mid - aim) < Math.abs(spots.get(to).mid - aim)) to = tab;
+          }
+          // 自己触发点击，长按后松手也算数；浏览器随后补发的那次吞掉，免得被当成「再点一次」
+          const eat = (c) => {
+            if (!c.isTrusted || !c.detail || !bar.contains(c.target)) return;
+            c.preventDefault();
+            c.stopPropagation();
+            stop();
+          };
+          const stop = () => { removeEventListener('click', eat, true); removeEventListener('pointerdown', stop, true); };
+          addEventListener('click', eat, true);
+          addEventListener('pointerdown', stop, true);
+          setTimeout(stop, 400);
+          if (!me.moved || to !== current()) to.click();
+          if (me.moved && bar.contains(doc.activeElement)) to.focus({ preventScroll: true });
+          go(current()); // 点击被项目拦下时，回到原来的标签
+        },
+        cancel() {
+          if (grip !== me) return;
+          grip = null;
+          go(current());
+        },
+      });
+    });
+    return go;
+  }
+
   function initTabs(bar) {
     if (bar.__fdTabs) return;
     bar.__fdTabs = true;
@@ -1249,6 +1437,7 @@
       bar.style.setProperty('--fd-tab-n', String(tabs.length));
       bar.style.setProperty('--fd-tab-i', String(Math.max(0, i)));
     };
+    const moveLens = tabLens(bar, tabs, current);
     const select = (t, focus) => {
       if (current() === t && t.getAttribute('aria-selected') === 'true') {
         const panel = panelOf(t);
@@ -1270,6 +1459,7 @@
       }
       paint();
       refreshChrome();
+      moveLens(t);
       syncHistory(); // 返回键只作用于看得见的这一页
       if (focus) t.focus();
       const panel = panelOf(t);
