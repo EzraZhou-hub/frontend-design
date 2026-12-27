@@ -1,0 +1,20 @@
+{
+  "name": "ezrazhou-hub",
+  "interface": {
+    "displayName": "EzraZhou-hub"
+  },
+  "plugins": [
+    {
+      "name": "apple-frontend-design",
+      "source": {
+        "source": "local",
+        "path": "./plugins/apple-frontend-design"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    }
+  ]
+}

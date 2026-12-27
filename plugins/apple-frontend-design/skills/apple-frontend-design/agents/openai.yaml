@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apple-frontend-design"
+  short_description: "设计、美化和评审 iOS 26 质感的网页与 App 式界面：系统配色、排版、玻璃材质、小组件、弹层、手势和动效"
+  default_prompt: "使用 $apple-frontend-design 做一个有 iOS 26 质感的界面：已有项目先把颜色换成 iOS 26 配色并给出对照表，再定设计方向和页面模式，复制底座和模板，按需加入小组件、标签栏、底部弹层、长按菜单、滑动操作等交互，并验证桌面与窄屏、亮色与暗色、键盘与减少动态效果下的表现。"

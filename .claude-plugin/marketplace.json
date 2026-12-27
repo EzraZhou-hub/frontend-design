@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ezrazhou-hub",
+  "description": "iOS 26 质感的前端设计 skill",
+  "owner": {
+    "name": "EzraZhou-hub"
+  },
+  "plugins": [
+    {
+      "name": "apple-frontend-design",
+      "displayName": "Apple-frontend-design",
+      "description": "设计、美化和评审 iOS 26 质感的网页与 App 式界面：系统配色、排版、玻璃材质、小组件、弹层、手势和动效",
+      "author": {
+        "name": "EzraZhou-hub"
+      },
+      "source": "./plugins/apple-frontend-design",
+      "category": "design",
+      "homepage": "https://github.com/EzraZhou-hub/frontend-design"
+    }
+  ]
+}
