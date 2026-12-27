@@ -29,10 +29,12 @@ codex plugin add apple-frontend-design@ezrazhou-hub
 
 | 装在哪里 | 怎样拿到新版本 |
 | --- | --- |
-| Claude 桌面版 | 在这个市场的菜单里检查更新，或打开自动同步 |
-| Claude Code | `claude plugin marketplace update ezrazhou-hub`，再 `claude plugin update apple-frontend-design@ezrazhou-hub` |
+| Claude 桌面版 | 「添加」→「管理市场」，在 `ezrazhou-hub` 的「···」菜单里检查更新；再打开 Apple-frontend-design，点「更新」 |
+| Claude Code 命令行 | `claude plugin marketplace update ezrazhou-hub`，再 `claude plugin update apple-frontend-design@ezrazhou-hub` |
 | Codex 桌面版 | 在 Marketplace 列表里点 Upgrade |
 | Codex 命令行 | `codex plugin marketplace upgrade ezrazhou-hub` |
+
+发布新版本时，要把 [`plugin.json`](plugins/apple-frontend-design/.claude-plugin/plugin.json) 里的 `version` 往上加，否则 Claude 会认为没有更新。Codex 不看这个版本号。
 
 ## 设计与实现
 

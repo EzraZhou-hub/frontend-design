@@ -1,6 +1,7 @@
 {
   "name": "apple-frontend-design",
   "displayName": "Apple-frontend-design",
+  "version": "1.0.0",
   "description": "设计、美化和评审 iOS 26 质感的网页与 App 式界面：系统配色、排版、玻璃材质、小组件、弹层、手势和动效",
   "author": {
     "name": "EzraZhou-hub",
