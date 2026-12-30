@@ -90,7 +90,7 @@
   --fd-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Cascadia Mono", monospace;
 
   /* 字号阶梯（iOS 动态字体的默认档）：一屏最多同时用四档 */
-  --fd-size-display: clamp(2.125rem, 1.8rem + 1vw, 2.5rem); /* 34 → 40px；落地页主标题另用 48–64px */
+  --fd-size-display: clamp(2.125rem, 1.8rem + 1vw, 2.5rem); /* 34 → 40px；落地页主标题见 landing.css */
   --fd-size-title1: 1.75rem;    /* 28px */
   --fd-size-title2: 1.375rem;   /* 22px */
   --fd-size-title3: 1.25rem;    /* 20px */

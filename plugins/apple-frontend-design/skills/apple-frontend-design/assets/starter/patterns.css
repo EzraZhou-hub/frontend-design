@@ -1119,6 +1119,7 @@ html[data-fd-sheet="large"] [data-fd-presenter] {
   .fd-ring__track { stroke: GrayText; }
   .fd-ring__bar { stroke: Highlight; }
   .fd-check__mark { border-color: CanvasText; }
+  .fd-check input:is(:checked, :indeterminate) + .fd-check__mark { border-color: Highlight; background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .fd-vslider { border: 1px solid CanvasText; }
   .fd-vslider__fill { background: Highlight; }
 }

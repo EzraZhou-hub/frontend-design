@@ -38,9 +38,9 @@ codex plugin add apple-frontend-design@ezrazhou-hub
 
 ## 设计与实现
 
-从 [SKILL.md](plugins/apple-frontend-design/skills/apple-frontend-design/SKILL.md) 开始，按任务查阅视觉方向、组件选择、动效和验收清单。新页面可以从[页面模板](plugins/apple-frontend-design/skills/apple-frontend-design/assets/starter/template-page.html)、[应用模板](plugins/apple-frontend-design/skills/apple-frontend-design/assets/starter/template-app.html)或[工作台模板](plugins/apple-frontend-design/skills/apple-frontend-design/assets/starter/template-workbench.html)开始。底座默认是 iOS 26 液态玻璃外观，支持亮色与暗色主题，并提供开关、标签栏、底部弹层、小组件、长按菜单和滑动操作。
+从 [SKILL.md](plugins/apple-frontend-design/skills/apple-frontend-design/SKILL.md) 开始，按任务查阅视觉方向、组件选择、动效和验收清单。新页面可以从[页面模板](plugins/apple-frontend-design/skills/apple-frontend-design/assets/starter/template-page.html)、[应用模板](plugins/apple-frontend-design/skills/apple-frontend-design/assets/starter/template-app.html)、[工作台模板](plugins/apple-frontend-design/skills/apple-frontend-design/assets/starter/template-workbench.html)或[落地页模板](plugins/apple-frontend-design/skills/apple-frontend-design/assets/starter/template-landing.html)开始。底座默认是 iOS 26 液态玻璃外观，支持亮色与暗色主题，并提供开关、标签栏、底部弹层、小组件、长按菜单和滑动操作。
 
-用在已有项目上时，会先把原来的颜色[换成 iOS 26 配色](plugins/apple-frontend-design/skills/apple-frontend-design/references/recolor.md)，再改布局和交互。经典 iOS 外观仍然保留，点名要求时使用，开法见[底座配置](plugins/apple-frontend-design/skills/apple-frontend-design/references/starter.md#经典外观按需)。React / Vue 的接入方式见[框架接入](plugins/apple-frontend-design/skills/apple-frontend-design/references/frameworks.md)。
+用在已有项目上时，会先把原来的颜色[换成 iOS 26 配色](plugins/apple-frontend-design/skills/apple-frontend-design/references/recolor.md)，再改布局和交互。经典 iOS 外观仍然保留，点名要求时使用，开法见[底座配置](plugins/apple-frontend-design/skills/apple-frontend-design/references/starter.md#经典外观按需)。React / Vue 的接入方式，以及怎样和 Tailwind 一起用，见[框架接入](plugins/apple-frontend-design/skills/apple-frontend-design/references/frameworks.md)。
 
 ## 本地预览
 
@@ -56,6 +56,7 @@ python -m http.server 8000 --directory plugins/apple-frontend-design/skills/appl
 | 交互组件库 | [打开组件库](http://localhost:8000/assets/starter/gallery.html) |
 | 队列视图 | [打开队列视图](http://localhost:8000/assets/starter/) |
 | 交易核查工作台 | [打开工作台](http://localhost:8000/assets/starter/template-workbench.html) |
+| 落地页 | [打开落地页](http://localhost:8000/assets/starter/template-landing.html) |
 | 通知偏好 | [打开通知设置](http://localhost:8000/assets/notification-settings/) |
 
 ## 目录
@@ -69,4 +70,9 @@ skill 本身在 [`plugins/apple-frontend-design/skills/apple-frontend-design/`](
 | [`assets/notification-settings/`](plugins/apple-frontend-design/skills/apple-frontend-design/assets/notification-settings/) | 通知偏好设置示例 |
 | [`references/`](plugins/apple-frontend-design/skills/apple-frontend-design/references/) | 换配色、排版、布局、色彩材质、组件、动效和评审指南 |
 | [`scripts/`](plugins/apple-frontend-design/skills/apple-frontend-design/scripts/) | 界面审计与应用图标生成脚本 |
+| [`plugins/apple-frontend-design/evals/`](plugins/apple-frontend-design/evals/README.md) | 五个固定测试任务，改了技能以后用来检查效果 |
 | [`.claude-plugin/`](.claude-plugin/marketplace.json)、[`.agents/plugins/`](.agents/plugins/marketplace.json) | 插件市场清单，分别给 Claude 和 Codex 读取 |
+
+## 许可证
+
+[MIT](LICENSE)。可以自由使用、修改和分发，保留版权声明即可。

@@ -647,6 +647,9 @@ textarea.fd-input { min-block-size: 8rem; line-height: 1.45; }
   text-decoration: none;
   transition: background-color var(--fd-dur-2) var(--fd-ease-out);
 }
+@media (pointer: coarse) {
+  .fd-sidebar-link { min-block-size: 2.75rem; }
+}
 @media (hover: hover) {
   .fd-sidebar-link:hover { background: var(--fd-hover); }
 }
@@ -778,4 +781,5 @@ textarea.fd-input { min-block-size: 8rem; line-height: 1.45; }
   .fd-dialog,
   .fd-button { border: 1px solid CanvasText; }
   .fd-segmented input:checked + span { outline: 2px solid Highlight; outline-offset: -2px; }
+  .fd-sidebar-link[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
 }

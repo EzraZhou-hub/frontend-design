@@ -1,0 +1,180 @@
+/*
+ * 落地页 · 依赖 tokens.css、components.css，没有自己的脚本
+ * 引入顺序：tokens → components → patterns → landing → ios26（用到小组件时 widgets 排在 landing 前面）。
+ * 一页四档字号：主标题 40–64px、小节标题 34–40px、正文 17px、说明 15px。
+ * 顺序：画布与展台 → 顶栏 → 首屏 → 小节 → 价格 → 常见问题 → 结尾与页脚
+ */
+
+/* ---------- 画布与展台 ----------
+ * 落地页几乎不用容器：浅色是白画布，深色是黑画布；只有放产品画面的展台有底色。
+ * 不支持 light-dark() 的旧浏览器退回普通的浅灰画布加白色展台。 */
+.fd-landing {
+  --fd-canvas: var(--fd-page);
+  --fd-stage: var(--fd-surface);
+  --fd-size-hero: clamp(2.5rem, 1.6rem + 4vw, 4rem); /* 40 → 64px */
+  --fd-landing-max: 68rem;
+  background: var(--fd-canvas);
+  color: var(--fd-text);
+  overflow-wrap: break-word;
+}
+@supports (color: light-dark(#000, #fff)) {
+  .fd-landing {
+    --fd-canvas: light-dark(var(--fd-surface), var(--fd-page));
+    --fd-stage: light-dark(var(--fd-page), var(--fd-surface));
+  }
+  /* 展台里的分组和控件要比展台再亮一层，和底部弹层里用同一套颜色 */
+  .fd-stage { --fd-surface: var(--fd-sheet-surface); }
+}
+.fd-stage {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-radius: var(--fd-radius-large);
+  background: var(--fd-stage);
+}
+
+.fd-landing__inner {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--fd-landing-max) + 2 * var(--fd-margin));
+  margin-inline: auto;
+  padding-inline: max(var(--fd-margin), env(safe-area-inset-left)) max(var(--fd-margin), env(safe-area-inset-right));
+}
+:where(.fd-landing) :where(h1, h2, h3, p) { margin: 0; }
+.fd-landing [id] { scroll-margin-block-start: 5rem; }
+
+/* ---------- 顶栏：产品名和两三个锚点，不放按钮，主操作留给首屏 ---------- */
+.fd-sitebar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  padding-block-start: env(safe-area-inset-top);
+  background: color-mix(in srgb, var(--fd-canvas) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+.fd-sitebar > .fd-landing__inner { display: flex; align-items: center; min-block-size: 3.25rem; }
+.fd-sitebar__brand { margin-inline-end: auto; font-weight: 600; }
+.fd-sitebar a {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  justify-content: center;
+  padding-inline: var(--fd-space-2);
+  border-radius: var(--fd-radius-control);
+  color: var(--fd-text);
+  font-size: var(--fd-size-subhead);
+  text-decoration: none;
+  transition: opacity var(--fd-dur-3) var(--fd-ease-out);
+}
+.fd-sitebar nav { margin-inline-end: calc(-1 * var(--fd-space-2)); }
+.fd-sitebar__brand a { justify-content: start; padding-inline: 0; font-size: var(--fd-size-body); }
+.fd-sitebar a:active { opacity: .35; transition-duration: 0s; }
+.fd-landing :is(a, summary):focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .fd-sitebar a:hover { color: var(--fd-tint-text); }
+}
+
+/* ---------- 首屏：左边一句话和一个主操作，右边是产品本身 ---------- */
+.fd-hero {
+  display: grid;
+  gap: var(--fd-space-10);
+  padding-block: clamp(2.5rem, 8vw, 6rem);
+}
+.fd-hero__title {
+  font-size: var(--fd-size-hero);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+/* 中文标题会在词中间断行：把不能拆的词组包起来，整组换行 */
+.fd-phrase { display: inline-block; }
+.fd-hero__lede { max-inline-size: 28em; margin-block-start: var(--fd-space-5); color: var(--fd-text-2); line-height: var(--fd-leading-read); text-wrap: balance; }
+.fd-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--fd-space-3); margin-block-start: var(--fd-space-8); }
+.fd-hero__note { margin-block-start: var(--fd-space-3); color: var(--fd-text-2); font-size: var(--fd-size-subhead); }
+
+/* ---------- 小节：左文右图，窄屏叠放；对齐线和首屏是同一条 ---------- */
+.fd-story { display: grid; gap: var(--fd-space-6); padding-block: clamp(2.5rem, 7vw, 5rem); }
+.fd-story__title { font-size: var(--fd-size-display); font-weight: 700; line-height: var(--fd-leading-tight); text-wrap: balance; }
+.fd-story__text { max-inline-size: 28em; margin-block-start: var(--fd-space-4); color: var(--fd-text-2); line-height: var(--fd-leading-read); text-wrap: balance; }
+.fd-story--stack { gap: var(--fd-space-8); }
+
+@media (min-width: 56rem) {
+  .fd-hero,
+  .fd-story:not(.fd-story--stack) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(3rem, 6vw, 5rem);
+  }
+}
+
+/* ---------- 价格：方案并排，差别写成文字，不用打勾列表 ---------- */
+.fd-plans { display: grid; gap: var(--fd-space-4); }
+@media (min-width: 44rem) {
+  .fd-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fd-plan h3 { font-size: var(--fd-size-body); font-weight: 600; }
+.fd-plan__price { margin-block: var(--fd-space-2) var(--fd-space-4); font-size: var(--fd-size-display); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.fd-plan ul { margin: 0; padding: 0; list-style: none; }
+.fd-plan li { padding-block: var(--fd-space-3); }
+.fd-plan li + li { border-block-start: var(--fd-hairline) solid var(--fd-separator); }
+
+/* ---------- 常见问题：原生 details，不需要脚本 ---------- */
+.fd-faq { max-inline-size: 44rem; }
+.fd-faq details + details { border-block-start: var(--fd-hairline) solid var(--fd-separator); }
+.fd-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fd-space-4);
+  min-block-size: 3.5rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.fd-faq summary::-webkit-details-marker { display: none; }
+.fd-faq summary .fd-icon { inline-size: 1.125rem; block-size: 1.125rem; color: var(--fd-text-2); transition: rotate var(--fd-dur-3) var(--fd-ease-out); }
+.fd-faq details[open] summary .fd-icon { rotate: 180deg; }
+.fd-faq details p { max-inline-size: 36em; padding-block-end: var(--fd-space-5); color: var(--fd-text-2); line-height: var(--fd-leading-read); text-wrap: balance; }
+@supports (interpolate-size: allow-keywords) {
+  .fd-faq { interpolate-size: allow-keywords; }
+  .fd-faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size var(--fd-dur-3) var(--fd-ease-out), content-visibility var(--fd-dur-3) allow-discrete;
+  }
+  .fd-faq details[open]::details-content { block-size: auto; }
+}
+
+/* ---------- 结尾与页脚 ---------- */
+.fd-closing { display: grid; justify-items: start; gap: var(--fd-space-6); padding-block: clamp(3rem, 8vw, 6rem); }
+.fd-sitefoot {
+  padding-block: var(--fd-space-5) max(var(--fd-space-8), env(safe-area-inset-bottom));
+  border-block-start: var(--fd-hairline) solid var(--fd-separator);
+  color: var(--fd-text-2);
+  font-size: var(--fd-size-subhead);
+}
+.fd-sitefoot .fd-landing__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--fd-space-5); }
+.fd-sitefoot p { margin-inline-end: auto; }
+.fd-sitefoot a { display: inline-flex; align-items: center; min-inline-size: 2.75rem; min-block-size: 2.75rem; justify-content: center; color: inherit; text-decoration: none; }
+.fd-sitefoot a:active { opacity: .35; }
+@media (hover: hover) {
+  .fd-sitefoot a:hover { color: var(--fd-text); }
+}
+
+/* ---------- 偏好兜底 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fd-faq summary .fd-icon,
+  .fd-faq details::details-content { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .fd-sitebar { background: var(--fd-canvas); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .fd-sitebar { background: var(--fd-canvas); box-shadow: 0 1px 0 var(--fd-control-border); }
+  .fd-stage { outline: 1px solid var(--fd-control-border); outline-offset: -1px; }
+}
+@media (forced-colors: active) {
+  .fd-stage { border: 1px solid CanvasText; }
+}

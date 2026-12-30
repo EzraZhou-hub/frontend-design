@@ -1,0 +1,217 @@
+<!doctype html>
+<!--
+  落地页模板：介绍一个产品，让人看懂它是什么、值不值得用，然后做一件事（下载、注册、预约）。
+  用法：把 tokens/components/patterns/landing/ios26.css 和 icons/components/interactions.js 复制到项目里，复制本文件改名，
+  把「片刻」换成真实的产品，包括最下面计时器的脚本。
+  · 首屏右边放产品本身：能操作的小样最好，其次是真实截图。不要放抽象插画，也不要在标题上方堆标签和徽章。
+  · 主操作全页只有一个动作，首屏和结尾各出现一次；顶栏不放按钮。
+  · 每个小节讲一件事：一句结论当标题，两三行说明，一个画面。讲不出画面的就删掉。
+  · 价格、评价、用户数这类内容必须是真的，没有就不要这一节。
+  外观默认是 iOS 26。只有用户点名要经典 iOS 时，才在 <html> 上加 data-fd-look="classic"。
+-->
+<html lang="zh-CN" data-fd-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>片刻：一次只做一件事的计时器（请替换）</title>
+  <meta name="description" content="替换：一句话说明产品是什么、给谁用，会出现在搜索结果里。">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="patterns.css">
+  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="ios26.css">
+  <script src="icons.js"></script>
+  <script src="components.js" defer></script>
+  <script src="interactions.js" defer></script>
+  <style>
+    body { margin: 0; }
+    /* 这一页自己的画面：计时器和一周的柱子 */
+    .timer { display: grid; justify-items: center; gap: var(--fd-space-6); }
+    .timer__dial { position: relative; display: grid; place-items: center; inline-size: min(17rem, 100%); aspect-ratio: 1; }
+    .timer__dial .fd-ring { position: absolute; inset: 0; --fd-ring-dur: .6s; }
+    .timer__time { font-size: var(--fd-size-display); font-weight: 700; line-height: 1.25; }
+    .timer .fd-segmented { inline-size: 100%; max-inline-size: 20rem; }
+    .timer .fd-button { min-inline-size: 8rem; }
+    .week { display: flex; align-items: flex-end; gap: clamp(.5rem, 2.5vw, 1.25rem); block-size: 15rem; margin: 0; padding: 0; list-style: none; }
+    .week li { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--fd-space-2); block-size: 100%; color: var(--fd-text-2); font-size: var(--fd-size-subhead); text-align: center; }
+    .week li::before { content: ""; block-size: calc(var(--h) * 1%); border-radius: .5rem; background: color-mix(in srgb, var(--fd-tint) 30%, var(--fd-stage)); }
+    .week li[data-best] { color: var(--fd-text); font-weight: 600; }
+    .week li[data-best]::before { background: var(--fd-tint); }
+  </style>
+</head>
+<body class="fd-landing">
+  <header class="fd-sitebar">
+    <div class="fd-landing__inner">
+      <p class="fd-sitebar__brand"><a href="#top">片刻</a></p>
+      <nav aria-label="页内导航">
+        <a href="#how">用法</a>
+        <a href="#price">价格</a>
+        <a href="#faq">问答</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fd-landing__inner" id="top">
+    <section class="fd-hero" aria-labelledby="hero-title">
+      <div>
+        <h1 class="fd-hero__title" id="hero-title"><span class="fd-phrase">把下午</span><span class="fd-phrase">还给一件事</span></h1>
+        <p class="fd-hero__lede">片刻是一个计时器。选好时长，它替你挡住通知，到点响一声。不用注册，打开就能用。</p>
+        <div class="fd-hero__actions">
+          <a class="fd-button fd-button--filled fd-button--large" href="#download">免费下载</a>
+        </div>
+        <p class="fd-hero__note">适用于 iPhone、iPad 和 Mac</p>
+      </div>
+
+      <!-- 产品小样：真的能走 -->
+      <div class="fd-stage timer" role="group" aria-label="试用计时器">
+        <div class="timer__dial">
+          <svg class="fd-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="fd-ring__track" cx="50" cy="50" r="46" pathLength="100" style="--w:5"/>
+            <circle class="fd-ring__bar" id="ring" cx="50" cy="50" r="46" pathLength="100" style="--w:5;--v:100"/>
+          </svg>
+          <p class="timer__time fd-numeric" id="time" role="timer">25:00</p>
+        </div>
+        <div class="fd-segmented" role="radiogroup" aria-label="时长">
+          <label><input type="radio" name="minutes" value="15"><span>15 分钟</span></label>
+          <label><input type="radio" name="minutes" value="25" checked><span>25 分钟</span></label>
+          <label><input type="radio" name="minutes" value="45"><span>45 分钟</span></label>
+        </div>
+        <button class="fd-button fd-button--tinted" type="button" id="toggle">开始</button>
+      </div>
+    </section>
+
+    <section class="fd-story" id="how" aria-labelledby="week-title">
+      <div>
+        <h2 class="fd-story__title" id="week-title"><span class="fd-phrase">哪天最专心，</span><span class="fd-phrase">一眼看出来</span></h2>
+        <p class="fd-story__text">每次计时都会记进这一周。周四做得最久，下周就把难的事排在周四。</p>
+      </div>
+      <div class="fd-stage">
+        <ul class="week" aria-label="这一周每天专注的时间">
+          <li style="--h:42"><span>一<span class="fd-visually-hidden">：1 小时 15 分</span></span></li>
+          <li style="--h:56"><span>二<span class="fd-visually-hidden">：1 小时 40 分</span></span></li>
+          <li style="--h:28"><span>三<span class="fd-visually-hidden">：50 分</span></span></li>
+          <li style="--h:86" data-best><span>四<span class="fd-visually-hidden">：2 小时 35 分，最长</span></span></li>
+          <li style="--h:64"><span>五<span class="fd-visually-hidden">：1 小时 55 分</span></span></li>
+          <li style="--h:14"><span>六<span class="fd-visually-hidden">：25 分</span></span></li>
+          <li style="--h:22"><span>日<span class="fd-visually-hidden">：40 分</span></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="fd-story" aria-labelledby="quiet-title">
+      <div>
+        <h2 class="fd-story__title" id="quiet-title"><span class="fd-phrase">要紧的人，</span><span class="fd-phrase">还是找得到你</span></h2>
+        <p class="fd-story__text">计时的时候通知先收着，结束后一起给你。家人的电话照常响。</p>
+      </div>
+      <div class="fd-stage">
+        <div class="fd-group">
+          <div class="fd-row">
+            <div class="fd-row__copy"><label for="hold">计时中收起通知</label></div>
+            <span class="fd-switch fd-row__control"><input id="hold" type="checkbox" role="switch" checked><span class="fd-switch__track" aria-hidden="true"></span></span>
+          </div>
+          <div class="fd-row">
+            <div class="fd-row__copy"><label for="family">家人来电照常响</label></div>
+            <span class="fd-switch fd-row__control"><input id="family" type="checkbox" role="switch" checked><span class="fd-switch__track" aria-hidden="true"></span></span>
+          </div>
+          <div class="fd-row">
+            <div class="fd-row__copy"><label for="sound">结束时响一声</label></div>
+            <span class="fd-switch fd-row__control"><input id="sound" type="checkbox" role="switch"><span class="fd-switch__track" aria-hidden="true"></span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-story fd-story--stack" id="price" aria-labelledby="price-title">
+      <h2 class="fd-story__title" id="price-title"><span class="fd-phrase">计时免费，</span><span class="fd-phrase">统计买一次</span></h2>
+      <div class="fd-plans">
+        <div class="fd-stage fd-plan">
+          <h3>免费版</h3>
+          <p class="fd-plan__price">¥0</p>
+          <ul>
+            <li>计时次数不限</li>
+            <li>计时中收起通知</li>
+            <li>最近七天的记录</li>
+          </ul>
+        </div>
+        <div class="fd-stage fd-plan">
+          <h3>完整版</h3>
+          <p class="fd-plan__price">¥38</p>
+          <ul>
+            <li>免费版的全部内容</li>
+            <li>全部历史记录和按月统计</li>
+            <li>付一次，三种设备都能用</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-story fd-story--stack" id="faq" aria-labelledby="faq-title">
+      <h2 class="fd-story__title" id="faq-title">常见问题</h2>
+      <div class="fd-faq">
+        <details>
+          <summary>记录存在哪里？<svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-down"/></svg></summary>
+          <p>存在你的设备上。打开 iCloud 同步后，会在你自己的设备之间同步，我们看不到。</p>
+        </details>
+        <details>
+          <summary>锁屏以后还会继续计时吗？<svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-down"/></svg></summary>
+          <p>会。锁屏上能看到剩余时间，到点照常提醒。</p>
+        </details>
+        <details>
+          <summary>买了完整版可以退款吗？<svg class="fd-icon" aria-hidden="true"><use href="#fd-i-chevron-down"/></svg></summary>
+          <p>可以，在 App Store 的购买记录里申请，由 Apple 处理。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="fd-closing" id="download" aria-labelledby="closing-title">
+      <h2 class="fd-story__title" id="closing-title">下一个 25 分钟，从现在开始</h2>
+      <!-- 替换：真实的下载或注册地址 -->
+      <a class="fd-button fd-button--filled fd-button--large" href="#download">免费下载</a>
+    </section>
+  </main>
+
+  <footer class="fd-sitefoot">
+    <div class="fd-landing__inner">
+      <p>© 2026 片刻</p>
+      <a href="#privacy">隐私</a>
+      <a href="#support">支持</a>
+    </div>
+  </footer>
+
+  <script>
+    // 替换：首屏小样的逻辑。按结束时刻算剩余时间，切到后台再回来也不会走慢
+    const $ = (id) => document.getElementById(id);
+    let total = 25 * 60;
+    let left = total;
+    let endAt = 0;
+    let timer = 0;
+
+    function draw() {
+      const s = Math.ceil(left);
+      $('time').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      $('ring').style.setProperty('--v', (left / total) * 100);
+      $('toggle').textContent = timer ? '暂停' : left === 0 ? '再来一次' : left < total ? '继续' : '开始';
+    }
+    function stop() { clearInterval(timer); timer = 0; }
+    function tick() {
+      left = Math.max(0, (endAt - Date.now()) / 1000);
+      if (left === 0) stop();
+      draw();
+    }
+    $('toggle').addEventListener('click', () => {
+      if (timer) { stop(); draw(); return; }
+      if (left === 0) left = total;
+      endAt = Date.now() + left * 1000;
+      timer = setInterval(tick, 250);
+      draw();
+    });
+    document.querySelector('.timer .fd-segmented').addEventListener('change', (e) => {
+      stop();
+      total = left = Number(e.target.value) * 60;
+      draw();
+    });
+  </script>
+</body>
+</html>

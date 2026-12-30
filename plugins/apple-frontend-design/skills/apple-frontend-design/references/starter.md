@@ -15,6 +15,7 @@
 | 页面模式：整页滚动 | 设置、内容、表单、列表 | [template-page.html](../assets/starter/template-page.html) |
 | 应用模式：全屏、标签栏、页面栈、弹层 | 首页仪表盘、收件箱、控制面板，像 App 一样使用 | [template-app.html](../assets/starter/template-app.html) |
 | 工作台模式：侧栏、表格、检查器各自滚动 | 管理后台、数据核对、订单和工单处理 | [template-workbench.html](../assets/starter/template-workbench.html) |
+| 落地页：整页滚动，一节讲一件事 | 产品介绍、活动、下载和注册页 | [template-landing.html](../assets/starter/template-landing.html) |
 
 可运行的完整写法：[app-demo](../assets/app-demo/index.html)（四个标签页）、[组件库](../assets/starter/gallery.html)（每个组件的单独演示和测试台）、[通知设置](../assets/notification-settings/index.html)（页面模式）。
 
@@ -30,6 +31,7 @@
 | [icons.js](../assets/starter/icons.js) | 110 个自绘线性图标（含实心版），注入 SVG 精灵 | 用到图标时 |
 | [widgets.css](../assets/starter/widgets.css) | 小组件网格与十种小组件、控制中心磁贴、编辑模式（[说明](widgets.md)） | 有小组件或磁贴时 |
 | [workbench.css](../assets/starter/workbench.css) 与 [workbench.js](../assets/starter/workbench.js) | 数据表格（排序、勾选、收列）、工作台骨架、检查器、批量操作条（[用法](interactions.md#表格与检查器)） | 有数据表格或工作台时；脚本排在 interactions.js 之后 |
+| [landing.css](../assets/starter/landing.css) | 落地页的画布与展台、顶栏、首屏、图文小节、价格、常见问题和页脚（[用法](#落地页骨架)） | 做落地页时 |
 | [ios26.css](../assets/starter/ios26.css) | [iOS 26 外观](#ios-26-外观默认)的形状与玻璃：浮动胶囊标签栏、栏上的玻璃按钮、胶囊形的分段控件和搜索框 | 总是，排在上面几个样式之后 |
 | [manifest.webmanifest](../assets/starter/manifest.webmanifest) 与 `app-icons/` | 添加到主屏幕用的清单和占位图标（见[添加到主屏幕](#添加到主屏幕)） | 应用模式 |
 
@@ -52,7 +54,7 @@
 <link rel="stylesheet" href="tokens.css">      <!-- 配色、圆角 -->
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="patterns.css">
-<link rel="stylesheet" href="widgets.css">     <!-- 有小组件时；有表格时再加 workbench.css -->
+<link rel="stylesheet" href="widgets.css">     <!-- 有小组件时；有表格再加 workbench.css，落地页再加 landing.css -->
 <link rel="stylesheet" href="ios26.css">       <!-- 形状与玻璃；项目自己的样式排在它后面 -->
 ```
 
@@ -62,7 +64,7 @@
 | 导航栏 | 同一侧的按钮合在一块玻璃里；内容滚到栏下是渐隐模糊，不再铺底色和发丝线 | 按钮放进 `.fd-navbar__leading` / `__trailing` |
 | 返回按钮 | 只画箭头，上一级名字留给读屏 | 文字写在 `.fd-navbar__back-label` 里 |
 | 主要操作 | `fd-bar-button--bold`（完成、发送）整块填强调色 | — |
-| 圆角 | 输入框 14px、分组和菜单 26px、小组件 28px、警告框 32px、卡片和对话框 34px、弹层 38px；分段控件和搜索框是胶囊 | 自己的样式用 `--fd-radius-*`，切换外观时会一起变 |
+| 圆角 | 比经典外观大一号，分段控件和搜索框是胶囊；数值见 [iOS 标尺](ios-anatomy.md#度量) | 自己的样式用 `--fd-radius-*`，切换外观时会一起变 |
 | 配色 | iOS 26 系统色板，正文近黑，强调色是系统蓝 | 自己的样式用 `--fd-*` 颜色变量，不写死色值 |
 
 自己加的浮动控件（底部工具栏等）照 [演示应用的 app.css](../assets/app-demo/app.css) 里 `.fd-toolbar` 的写法。和系统的差别：没有玻璃折射（Safari 做不到），标签栏的透镜只放大和变色；玻璃也不会按背后内容的明暗自动换色，所以标签栏比系统的更实一些。
@@ -77,9 +79,9 @@
 
 | 部位 | 经典外观的样子 |
 | --- | --- |
-| 标签栏 | 手机上通栏贴底，49px 加安全区，不随滚动收起；≥768px 是浮动胶囊；都没有透镜 |
+| 标签栏 | 手机上通栏贴底，不随滚动收起；≥768px 是浮动胶囊；都没有透镜 |
 | 导航栏 | 内容滚到栏下时铺半透明底色和发丝线；按钮没有底色，用强调色；返回按钮带上一页的名字 |
-| 圆角 | 输入框、分段控件和搜索框 10px，分组和菜单 14px，警告框 16px，卡片、小组件和弹层 22px |
+| 尺寸和圆角 | 见 [iOS 标尺](ios-anatomy.md#度量)的「经典」一列 |
 | 配色 | iOS 18 及更早的系统色，数值在 tokens.css 的「经典外观」一段 |
 
 - 属性要写在 `<html>` 上，写在别的元素上不起作用。
@@ -116,6 +118,23 @@
 ```
 
 导航栏里的小标题重复了 h1，所以从可访问树隐藏。桌面布局若有侧栏，可以不用导航栏，直接显示页面标题。`.fd-page-header` 里的 `.fd-eyebrow` 和 `.fd-status` 自带间距，不会和导语贴在一起。
+
+### 落地页骨架
+
+`body` 上写 `fd-landing`，画布就变成白色（深色主题是黑色），只有放产品画面的 `.fd-stage` 有底色；展台里放分组、开关这些组件时，它们会自动比展台亮一层。
+
+| 部分 | 类名 | 写什么 |
+| --- | --- | --- |
+| 顶栏 | `.fd-sitebar` | 产品名加两三个页内锚点，不放按钮 |
+| 首屏 | `.fd-hero` | 标题、两三行说明、一个填充按钮；右边放能操作的小样或真实截图 |
+| 图文小节 | `.fd-story`，不分栏时加 `--stack` | 一句结论当标题，配一个画面 |
+| 价格 | `.fd-plans`、`.fd-plan` | 真实的价格，差别用文字写清 |
+| 常见问题 | `.fd-faq` 里放原生 `details` | 用户真的会问的三到五个 |
+| 结尾、页脚 | `.fd-closing`、`.fd-sitefoot` | 重复一次主操作 |
+
+- 中文标题会在词中间断行。把不能拆的词组包进 `<span class="fd-phrase">`，换行只发生在词组之间。
+- 填充按钮全页只有首屏和结尾两处，而且是同一个动作；小样里的按钮用浅染。
+- 内容用真实的产品能力、价格和截图。没有评价和用户数就不写这一节。
 
 ### 应用骨架（应用模式）
 

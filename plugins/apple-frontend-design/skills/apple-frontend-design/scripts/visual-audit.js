@@ -418,7 +418,7 @@
       const tracking = style.letterSpacing === "normal" ? 0 : parseFloat(style.letterSpacing);
       if (tracking < -0.05) note(issues.cjkNegativeTracking, `${describe(el)} ${style.letterSpacing}`);
       if (style.fontStyle !== "normal") note(issues.cjkItalic, describe(el));
-      if (multiLine && lineHeight / size < 1.4) {
+      if (multiLine && lineHeight / size < (size >= 20 ? 1.19 : 1.4)) {
         note(issues.cjkTightLeading, `${describe(el)} 行高 ${(lineHeight / size).toFixed(2)}`);
       }
     }
@@ -549,10 +549,35 @@
     '[role="button"]', '[role="switch"]', '[role="tab"]', '[role="checkbox"]', '[role="radio"]',
     '[role="menuitem"]', '[role="option"]', '[tabindex]:not([tabindex="-1"])',
   ].join(", ");
+  // 看得见的部分小、点击区用绝对定位的伪元素向外扩的控件（步进器、小圆按钮），按扩大后的范围算
+  const hitSize = (el, rect) => {
+    const box = { l: 0, t: 0, r: rect.width, b: rect.height };
+    const own = css(el);
+    if (own.position !== "static" && own.overflow === "visible") {
+      for (const pseudo of ["::before", "::after"]) {
+        const style = getComputedStyle(el, pseudo);
+        if (style.content === "none" || style.content === "normal" || style.position !== "absolute" || style.pointerEvents === "none") continue;
+        const [l, t, w, h] = [style.left, style.top, style.width, style.height].map(parseFloat);
+        if (![l, t, w, h].every(Number.isFinite)) continue;
+        const x = l + parseFloat(own.borderLeftWidth);
+        const y = t + parseFloat(own.borderTopWidth);
+        box.l = Math.min(box.l, x);
+        box.t = Math.min(box.t, y);
+        box.r = Math.max(box.r, x + w);
+        box.b = Math.max(box.b, y + h);
+      }
+    }
+    return [box.r - box.l, box.b - box.t];
+  };
+  // 紧凑密度是给鼠标用的桌面工作台，控件 32px 起就够；触屏上仍按 44px 查
+  const minTarget = root.dataset.fdDensity === "compact" && matchMedia("(pointer: fine)").matches ? 32 : 44;
   for (const el of document.querySelectorAll(TARGETS)) {
     if (el.closest("[inert]") || el.matches(":disabled")) continue;
     if (el.matches(".fd-wheel__item")) continue; // 滚轮的操作目标是整个滚轮；刻度被 3D 变换压扁后的外框不代表可点面积
-    const rect = rendered(el);
+    if (el.matches(".fd-sidebar-link") && matchMedia("(pointer: fine)").matches) continue; // 鼠标下 40px 高，触屏上由样式加到 44px
+    // 包着输入框的 label 整块都能点（搜索框、圆形复选框）
+    const wrap = el.matches("input") ? el.closest("label") : null;
+    const rect = rendered(el) && ((wrap && rendered(wrap)) || rendered(el));
     if (!rect || opacityOf(el) < 0.05) continue; // 淡出到看不见的（例如收起的灵动岛）不算
     if (el.matches("a") && css(el).display === "inline") {
       const inSentence = [...(el.parentElement?.childNodes ?? [])].some(
@@ -560,10 +585,11 @@
       );
       if (inSentence) continue; // 句中链接不计
     }
-    const side = Math.min(rect.width, rect.height);
-    const label = `${describe(el)} ${Math.round(rect.width)}×${Math.round(rect.height)}`;
+    const [width, height] = hitSize(wrap || el, rect);
+    const side = Math.min(width, height);
+    const label = `${describe(el)} ${Math.round(width)}×${Math.round(height)}`;
     if (side < 24) note(issues.targetsUnder24, label);
-    else if (side < 44) note(issues.targetsUnder44, label);
+    else if (side < minTarget - 0.5) note(issues.targetsUnder44, label);
   }
 
   // ---------- 横向溢出 ----------
@@ -632,14 +658,14 @@
     smallText: "处文字小于 12px",
     cjkNegativeTracking: "处中文用了负字距",
     cjkItalic: "处中文用了斜体",
-    cjkTightLeading: "处多行中文行高低于 1.4",
+    cjkTightLeading: "处多行中文行高太小（正文低于 1.4，20px 以上的标题低于 1.2）",
     longLines: "处段落每行超过约 42 个字宽",
     targetsUnder24: "个可点目标小于 24px（WCAG 2.5.8）",
     stackedBoundaries: "个元素同时有描边、阴影和底色",
     doubleBoundaries: "个表面已有底色差又加描边（一组只需一层边界）",
     nestedCards: "处卡片套卡片",
     horizontalOverflow: "处页面级横向溢出",
-    targetsUnder44: "个可点目标小于 44px（触屏建议值，纯桌面界面可放宽）",
+    targetsUnder44: `个可点目标小于 ${minTarget}px（${minTarget === 44 ? "触屏建议值" : "紧凑密度、鼠标操作的下限"}）`,
     uncertainContrast: "处文字压在图片、渐变或玻璃上，对比度要看截图确认",
   };
   for (const [key, text] of Object.entries(labels)) {

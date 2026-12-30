@@ -77,6 +77,9 @@
 }
 @container fd-table (max-width: 20rem) {
   .fd-table :is(th, td):not(:first-child, :last-child) { padding-inline: var(--fd-space-1); }
+  .fd-table :is(th, td):first-child { padding-inline-start: var(--fd-space-2); }
+  .fd-table :is(th, td):last-child { padding-inline-end: var(--fd-space-2); }
+  .fd-table .fd-table__main { min-inline-size: 4.5rem; }
 }
 
 /* 行：悬停变浅灰；勾选的和正在查看的用强调浅底，里面的次要灰字换成正文色才够清楚 */
@@ -342,7 +345,6 @@
     --fd-row-min: 2.75rem;
     --fd-control-h: 2.75rem;
   }
-  .fd-workbench .fd-sidebar-link { min-block-size: 2.75rem; }
 }
 
 /* ---------- 偏好兜底 ---------- */
@@ -364,6 +366,7 @@
   .fd-workbench__inspector,
   .fd-selectbar { border: 1px solid CanvasText; }
   .fd-table tbody tr[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .fd-check input:indeterminate + .fd-check__mark { border-color: Highlight; background: Highlight; }
   .fd-table tbody tr + tr > *::before,
   .fd-table thead th::after { background: CanvasText; }
 }

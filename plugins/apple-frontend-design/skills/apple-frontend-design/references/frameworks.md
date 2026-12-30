@@ -29,6 +29,61 @@ import './fd';
 
 服务端渲染（Next、Nuxt）：样式照常引入；脚本一加载就访问 `window` 并改动页面，要等客户端挂载完再导入，不要放在入口。在最外层组件里写 `useEffect(() => { import('./fd'); }, [])`（Nuxt 是 `onMounted(() => import('~/fd'))`）。
 
+## 和 Tailwind 一起用
+
+组件的样子交给底座，Tailwind 只管布局和微调。底座照常按顺序引入，但要放对位置，否则 `rounded-lg`、`hidden`、`px-10` 这些工具类改不动 `fd-*` 组件。
+
+**v4**：工具类在 `@layer` 里，而没有分层的样式总是赢过分层的。把底座放进自己的一层，排在 `base` 和 `utilities` 之间：
+
+```css
+/* 入口样式。第一行定顺序，必须在最前面 */
+@layer theme, base, fd, components, utilities;
+@import "tailwindcss";
+@import "./fd/tokens.css" layer(fd);
+@import "./fd/components.css" layer(fd);
+@import "./fd/patterns.css" layer(fd);
+@import "./fd/widgets.css" layer(fd);
+@import "./fd/ios26.css" layer(fd);      /* workbench.css、landing.css 用到时排在它前面 */
+
+/* dark: 跟着底座的主题走 */
+@custom-variant dark {
+  &:where([data-fd-theme="dark"], [data-fd-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-fd-theme="auto"], [data-fd-theme="auto"] *) { @slot; }
+  }
+}
+
+/* 语义名指向底座变量，亮暗自动切换，不用再写 dark: */
+@theme inline {
+  --color-page: var(--fd-page);
+  --color-surface: var(--fd-surface);
+  --color-ink: var(--fd-text);
+  --color-muted: var(--fd-text-2);
+  --color-tint: var(--fd-tint);
+  --color-link: var(--fd-tint-text);
+  --color-danger: var(--fd-danger-text);
+  --color-line: var(--fd-separator);
+  --radius-control: var(--fd-radius-control);
+  --radius-group: var(--fd-radius-group);
+}
+```
+
+之后写 `bg-surface text-ink rounded-group`。项目里没有分层的旧样式会赢过底座，和组件重名时一起移进某一层。
+
+**v3**：没有分层，靠先后顺序。用 `postcss-import`，底座夹在 `base` 和 `utilities` 中间：
+
+```css
+@import "tailwindcss/base";
+@import "./fd/tokens.css";      /* 其余几个按同样的顺序 */
+@import "./fd/ios26.css";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+```
+
+颜色写进 `theme.extend.colors`（`surface: 'var(--fd-surface)'`），这种写法不支持 `bg-surface/50` 这类透明度。个别组件的选择器带两个类，工具类改不动时加 `!`（`!px-4`）。
+
+已有项目的 Tailwind 灰阶和彩色类怎么换，见[换配色的例子](recolor.md#例子shadcnui-与-tailwind)。
+
 ## 初始化和事件
 
 框架渲染出来的内容要调用 `FD.init(元素)`。它可以反复调用，传入的元素本身也会被初始化。挂在应用根元素上；自己持有状态的组件（滑块、滚轮等）在自己的根元素上再挂一次，这样它单独重渲染时也能跟上。
@@ -151,9 +206,15 @@ useEffect(() => { window.FD.table.sync(table.current); }, [rows]); // 行变了�
 // <th data-key="amount" aria-sort={sort?.key === 'amount' ? sort.direction : undefined}>
 ```
 
+```js
+const onSort = (e) => { e.preventDefault(); sort.value = e.detail; };
+watch(rows, () => window.FD.table.sync(table.value), { flush: 'post' });
+// <table ref="table" class="fd-table" data-fd-table @fd:sort="onSort" @fd:select="…" @fd:row-open="openId = $event.detail.id">
+```
+
 - `[data-fd-detail]` 会在右侧和弹层之间搬动，这个元素要一直渲染，只按状态换里面的内容；`.fd-sheet__body` 留空，不要往里渲染东西。
 - 行的 `aria-current`、按钮的 `aria-expanded`、工作台的 `data-inspector` 由组件维护，不要绑定状态。
-- 删掉正在看的那一行时先让数据生效，再关检查器，焦点才有地方落：`flushSync(() => setRows(…)); FD.inspector.close(工作台元素)`。
+- 删掉正在看的那一行时先让数据生效，再关检查器，焦点才有地方落：`flushSync(() => setRows(…)); FD.inspector.close(工作台元素)`；Vue 里在改完状态后先 `await nextTick()` 再关。
 
 ## 别和组件抢 DOM
 
@@ -165,4 +226,4 @@ useEffect(() => { window.FD.table.sync(table.current); }, [rows]); // 行变了�
 
 ## 实测范围
 
-接线写法用 React 19（含 StrictMode）和 Vue 3.5、经 esbuild 打包，在 Chromium 内核浏览器里跑过；表格和检查器只在 React 18（StrictMode）里跑过，Vue 里没有。Vite、Next、Nuxt 的工程配置，与路由库同时使用，以及 Safari 都没有实测。
+接线写法用 React 19（含 StrictMode）和 Vue 3.5、经 esbuild 打包，在 Chromium 内核浏览器里跑过；表格和检查器用 React 18（StrictMode）和 Vue 3.5 的浏览器版本跑过，没有经过打包。Tailwind 的两种接法用 4.3 和 3.4 的命令行编译，核对过工具类能盖住组件、`dark:` 跟随主题。Vite、Next、Nuxt 的工程配置，与路由库同时使用，以及 Safari 都没有实测。
