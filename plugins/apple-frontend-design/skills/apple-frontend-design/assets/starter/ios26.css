@@ -2,33 +2,34 @@
  * iOS 26 外观（默认）· 引入就生效，不用写任何属性。排在 tokens、components、patterns、widgets 之后。
  * 用户点名要经典 iOS 时，在 <html> 上写 data-fd-look="classic"：这里的规则全部让开，tokens.css 同时换回旧配色与小圆角。
  * 负责三样：浮动胶囊标签栏（手机上向下滚动时收成圆按钮，按住或切换时选中块升起成透镜，都由 interactions.js 驱动）、栏上的玻璃按钮、胶囊形的分段控件与搜索框。
- * 配色和圆角的数值在 tokens.css。选择器里的 :where(:root) 不增加权重，项目自己的样式照常能覆盖。
+ * 配色和圆角的数值在 tokens.css。外观判断和祖先条件都写在 :where() 里，不增加权重：
+ * 排在后面的项目样式用一个类名就能覆盖。新增规则时照做，写成 :where(:root):not(…) 会让权重变高。
  * 不做玻璃折射：网页要靠 SVG 滤镜，iPhone 上的 Safari 不能把它用在背景模糊里。
  * 顺序：度量与形状 → 标签栏 → 导航栏与弹层按钮 → 偏好兜底
  */
 
 /* ---------- 度量与形状 ---------- */
-:where(:root):not([data-fd-look="classic"]) {
+:where(:root:not([data-fd-look="classic"])) {
   --fd-float-h: 3.875rem;  /* 浮动标签栏的高度，收起后也是圆按钮的直径；interactions.js 靠它判断当前是不是 iOS 26 外观 */
   /* 离屏幕底边的距离：有横条指示器的机型贴着安全区略低一点，和系统一致 */
   --fd-float-inset: max(1.3125rem, calc(env(safe-area-inset-bottom, 0px) - .75rem));
 }
 
-:where(:root):not([data-fd-look="classic"]) .fd-segmented,
-:where(:root):not([data-fd-look="classic"]) .fd-segmented span,
-:where(:root):not([data-fd-look="classic"]) .fd-segmented::before { border-radius: var(--fd-radius-pill); }
-:where(:root):not([data-fd-look="classic"]) .fd-search__field {
+:where(:root:not([data-fd-look="classic"])) .fd-segmented,
+:where(:root:not([data-fd-look="classic"])) .fd-segmented span,
+:where(:root:not([data-fd-look="classic"])) .fd-segmented::before { border-radius: var(--fd-radius-pill); }
+:where(:root:not([data-fd-look="classic"])) .fd-search__field {
   min-block-size: 2.75rem;
   padding-inline: .875rem;
   border-radius: var(--fd-radius-pill);
 }
-:where(:root):not([data-fd-look="classic"]) .fd-banner { border-radius: var(--fd-radius-group); }
-:where(:root):not([data-fd-look="classic"]) .fd-alert { border-radius: 2rem; }
-:where(:root):not([data-fd-look="classic"]) .fd-actions { border-radius: var(--fd-radius-group); }
-:where(:root):not([data-fd-look="classic"]) .fd-menu__item { border-radius: calc(var(--fd-radius-menu) - .375rem); }
+:where(:root:not([data-fd-look="classic"])) .fd-banner { border-radius: var(--fd-radius-group); }
+:where(:root:not([data-fd-look="classic"])) .fd-alert { border-radius: 2rem; }
+:where(:root:not([data-fd-look="classic"])) .fd-actions { border-radius: var(--fd-radius-group); }
+:where(:root:not([data-fd-look="classic"])) .fd-menu__item { border-radius: calc(var(--fd-radius-menu) - .375rem); }
 
 /* ---------- 标签栏：浮在内容上的玻璃胶囊；加 .fd-tabbar--bar 的保持通栏 ---------- */
-:where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar) {
+:where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar)) {
   --fd-tabbar-hide-gap: calc(var(--fd-float-inset) + 2.5rem);
   /* 起始边固定、只改宽度，收起时才能原地缩成起始侧的圆按钮 */
   inset-inline: max(1.3125rem, env(safe-area-inset-left, 0px), calc(50% - 12.5rem)) auto;
@@ -48,7 +49,7 @@
     translate var(--fd-dur-push) var(--fd-ease-push),
     inline-size var(--fd-dur-spring) var(--fd-spring);
 }
-:where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar)::before {
+:where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar))::before {
   content: "";
   position: absolute;
   inset-block: .25rem;
@@ -61,8 +62,8 @@
     translate var(--fd-dur-spring) var(--fd-spring),
     inline-size var(--fd-dur-spring) var(--fd-spring);
 }
-:where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar):dir(rtl)::before { translate: calc(var(--fd-tab-i, 0) * -100%) 0; }
-:where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar) .fd-tabbar__item {
+:where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar)):dir(rtl)::before { translate: calc(var(--fd-tab-i, 0) * -100%) 0; }
+:where(:root:not([data-fd-look="classic"])) :where(.fd-tabbar:not(.fd-tabbar--bar)) .fd-tabbar__item {
   flex: 1 1 0;
   min-inline-size: 0;
   border-radius: var(--fd-radius-pill);
@@ -71,33 +72,33 @@
     flex-grow var(--fd-dur-spring) var(--fd-spring),
     opacity var(--fd-dur-2) var(--fd-ease-out);
 }
-:where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar) .fd-tabbar__item:is([aria-selected="true"], [aria-current="page"]) { color: var(--fd-tint-text); }
+:where(:root:not([data-fd-look="classic"])) :where(.fd-tabbar:not(.fd-tabbar--bar)) .fd-tabbar__item:is([aria-selected="true"], [aria-current="page"]) { color: var(--fd-tint-text); }
 
 /* 收起：只剩当前标签的图标。其余标签留在可访问树里，读屏仍能直接切换 */
 @media (max-width: 47.99rem) {
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar)[data-minimized] { inline-size: var(--fd-float-h); }
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar)[data-minimized]::before { inline-size: calc(100% - .5rem); translate: 0 0; }
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar)[data-minimized] .fd-tabbar__item:not([aria-selected="true"], [aria-current="page"]) {
+  :where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar))[data-minimized] { inline-size: var(--fd-float-h); }
+  :where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar))[data-minimized]::before { inline-size: calc(100% - .5rem); translate: 0 0; }
+  :where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar))[data-minimized] .fd-tabbar__item:not([aria-selected="true"], [aria-current="page"]) {
     flex-grow: 0;
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
   }
   /* 文字退出排版，图标才能在圆里居中 */
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar)[data-minimized] .fd-tabbar__item > span:not(.fd-tabbar__badge) {
+  :where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar))[data-minimized] .fd-tabbar__item > span:not(.fd-tabbar__badge) {
     position: absolute;
     opacity: 0;
     pointer-events: none;
   }
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar)[data-minimized] .fd-tabbar__badge { inset-block-start: .375rem; }
+  :where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar))[data-minimized] .fd-tabbar__badge { inset-block-start: .375rem; }
 }
 
 /* 透镜：按住或切换标签时，灰块升起成玻璃，落定后换回上面的灰块。这几层由 interactions.js 临时加进来，静止时不存在。
  * 会动的这一块不加背景模糊：底色会发艳，深色下字看不清，手机上也容易卡；只靠亮边和投影显形。 */
-:where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar, [data-minimized], [data-fd-lens="off"]) { touch-action: pan-y pinch-zoom; } /* 左右拖动归透镜 */
-:where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar)[data-lifted]::before { visibility: hidden; transition: none; }
+:where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar, [data-minimized], [data-fd-lens="off"])) { touch-action: pan-y pinch-zoom; } /* 左右拖动归透镜 */
+:where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar))[data-lifted]::before { visibility: hidden; transition: none; }
 /* 图标和文字由下面两层代画；按钮本身留着，点击、焦点和读屏照旧 */
-:where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar)[data-lifted] > .fd-tabbar__item > * { opacity: 0; }
+:where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar))[data-lifted] > .fd-tabbar__item > * { opacity: 0; }
 .fd-tabbar__lens,
 .fd-tabbar__lens-off,
 .fd-tabbar__lens-on,
@@ -125,44 +126,44 @@
     0 8px 20px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 50%));
 }
 
-:where(:root):not([data-fd-look="classic"]) .fd-app:has(> .fd-tabbar:not(.fd-tabbar--bar)) {
+:where(:root:not([data-fd-look="classic"])) .fd-app:has(> .fd-tabbar:not(.fd-tabbar--bar)) {
   --fd-screen-pb: calc(var(--fd-float-inset) + var(--fd-float-h) + .5rem);
 }
 
 /* ---------- 栏上的按钮：一组一块玻璃，图标和文字用正文色 ---------- */
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__leading:has(> :not([hidden])),
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__trailing:has(> :not([hidden])),
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__bar > .fd-navbar__back,
-:where(:root):not([data-fd-look="classic"]) .fd-sheet__header .fd-bar-button {
+:where(:root:not([data-fd-look="classic"])) .fd-navbar__leading:where(:has(> :not([hidden]))),
+:where(:root:not([data-fd-look="classic"])) .fd-navbar__trailing:where(:has(> :not([hidden]))),
+:where(:root:not([data-fd-look="classic"])) :where(.fd-navbar__bar) > .fd-navbar__back,
+:where(:root:not([data-fd-look="classic"])) :where(.fd-sheet__header) .fd-bar-button {
   border-radius: var(--fd-radius-pill);
   background: var(--fd-glass-bg);
   -webkit-backdrop-filter: var(--fd-glass-filter);
   backdrop-filter: var(--fd-glass-filter);
   box-shadow: var(--fd-glass-edge), var(--fd-shadow-1);
 }
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__leading,
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__trailing { gap: 0; }
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__bar .fd-bar-button,
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__bar .fd-navbar__back,
-:where(:root):not([data-fd-look="classic"]) .fd-sheet__header .fd-bar-button { color: var(--fd-text); }
-:where(:root):not([data-fd-look="classic"]) .fd-sheet__header .fd-bar-button { padding-inline: var(--fd-space-4); }
+:where(:root:not([data-fd-look="classic"])) .fd-navbar__leading,
+:where(:root:not([data-fd-look="classic"])) .fd-navbar__trailing { gap: 0; }
+:where(:root:not([data-fd-look="classic"])) :where(.fd-navbar__bar) .fd-bar-button,
+:where(:root:not([data-fd-look="classic"])) :where(.fd-navbar__bar) .fd-navbar__back,
+:where(:root:not([data-fd-look="classic"])) :where(.fd-sheet__header) .fd-bar-button { color: var(--fd-text); }
+:where(:root:not([data-fd-look="classic"])) :where(.fd-sheet__header) .fd-bar-button { padding-inline: var(--fd-space-4); }
 /* 主要操作（完成、发送）：整块填强调色 */
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__bar .fd-bar-button--bold,
-:where(:root):not([data-fd-look="classic"]) .fd-sheet__header .fd-bar-button--bold {
+:where(:root:not([data-fd-look="classic"])) :where(.fd-navbar__bar) .fd-bar-button--bold,
+:where(:root:not([data-fd-look="classic"])) :where(.fd-sheet__header) .fd-bar-button--bold {
   padding-inline: var(--fd-space-4);
   background: var(--fd-tint);
   color: var(--fd-on-tint);
 }
-:where(:root):not([data-fd-look="classic"]) .fd-sheet__header { padding: 1rem 1rem .25rem; }
+:where(:root:not([data-fd-look="classic"])) .fd-sheet__header { padding: 1rem 1rem .25rem; }
 
 /* 返回按钮只画箭头；上一级的名字仍在文档里，读屏照样念得出 */
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__back {
+:where(:root:not([data-fd-look="classic"])) .fd-navbar__back {
   justify-content: center;
   margin-inline-start: 0;
   padding-inline: var(--fd-space-2);
 }
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__back .fd-icon { margin: 0; }
-:where(:root):not([data-fd-look="classic"]) .fd-navbar__back-label {
+:where(:root:not([data-fd-look="classic"])) .fd-navbar__back .fd-icon { margin: 0; }
+:where(:root:not([data-fd-look="classic"])) .fd-navbar__back-label {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -172,13 +173,13 @@
 }
 
 /* 内容滚到栏下时不再铺整条底色和发丝线，而是向下渐隐的模糊边缘 */
-:where(:root):not([data-fd-look="classic"]) .fd-navbar[data-scrolled] {
+:where(:root:not([data-fd-look="classic"])) .fd-navbar[data-scrolled] {
   background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
-:where(:root):not([data-fd-look="classic"]) .fd-navbar::before {
+:where(:root:not([data-fd-look="classic"])) .fd-navbar::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -196,18 +197,18 @@
   pointer-events: none;
   transition: opacity var(--fd-dur-2) var(--fd-ease-out);
 }
-:where(:root):not([data-fd-look="classic"]) .fd-navbar[data-scrolled]::before { opacity: 1; }
+:where(:root:not([data-fd-look="classic"])) .fd-navbar[data-scrolled]::before { opacity: 1; }
 
 /* ---------- 偏好兜底 ---------- */
 @media (prefers-reduced-motion: reduce) {
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar) { transition: translate var(--fd-dur-push) var(--fd-ease-push); }
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar)::before,
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar) .fd-tabbar__item { transition: none; }
+  :where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar)) { transition: translate var(--fd-dur-push) var(--fd-ease-push); }
+  :where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar))::before,
+  :where(:root:not([data-fd-look="classic"])) :where(.fd-tabbar:not(.fd-tabbar--bar)) .fd-tabbar__item { transition: none; }
 }
 
 /* 减少透明度或提高对比度：栏回到实底，和经典外观一样清楚 */
 @media (prefers-reduced-transparency: reduce) {
-  :where(:root):not([data-fd-look="classic"]) .fd-navbar::before {
+  :where(:root:not([data-fd-look="classic"])) .fd-navbar::before {
     inset-block-end: 0;
     background: var(--fd-page);
     -webkit-mask-image: none;
@@ -216,24 +217,24 @@
   }
 }
 @media (prefers-contrast: more) {
-  :where(:root):not([data-fd-look="classic"]) .fd-navbar::before {
+  :where(:root:not([data-fd-look="classic"])) .fd-navbar::before {
     inset-block-end: 0;
     background: var(--fd-page);
     -webkit-mask-image: none;
     mask-image: none;
     box-shadow: 0 var(--fd-hairline) 0 var(--fd-separator);
   }
-  :where(:root):not([data-fd-look="classic"]) .fd-navbar__leading:has(> :not([hidden])),
-  :where(:root):not([data-fd-look="classic"]) .fd-navbar__trailing:has(> :not([hidden])),
-  :where(:root):not([data-fd-look="classic"]) .fd-navbar__bar > .fd-navbar__back,
-  :where(:root):not([data-fd-look="classic"]) .fd-sheet__header .fd-bar-button,
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar) { outline: 1px solid var(--fd-control-border); outline-offset: -1px; }
+  :where(:root:not([data-fd-look="classic"])) .fd-navbar__leading:where(:has(> :not([hidden]))),
+  :where(:root:not([data-fd-look="classic"])) .fd-navbar__trailing:where(:has(> :not([hidden]))),
+  :where(:root:not([data-fd-look="classic"])) :where(.fd-navbar__bar) > .fd-navbar__back,
+  :where(:root:not([data-fd-look="classic"])) :where(.fd-sheet__header) .fd-bar-button,
+  :where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar)) { outline: 1px solid var(--fd-control-border); outline-offset: -1px; }
 }
 
 @media (forced-colors: active) {
-  :where(:root):not([data-fd-look="classic"]) .fd-tabbar:not(.fd-tabbar--bar),
-  :where(:root):not([data-fd-look="classic"]) .fd-navbar__leading:has(> :not([hidden])),
-  :where(:root):not([data-fd-look="classic"]) .fd-navbar__trailing:has(> :not([hidden])),
-  :where(:root):not([data-fd-look="classic"]) .fd-sheet__header .fd-bar-button { border: 1px solid CanvasText; }
-  :where(:root):not([data-fd-look="classic"]) .fd-navbar::before { background: Canvas; -webkit-mask-image: none; mask-image: none; }
+  :where(:root:not([data-fd-look="classic"])) .fd-tabbar:where(:not(.fd-tabbar--bar)),
+  :where(:root:not([data-fd-look="classic"])) .fd-navbar__leading:where(:has(> :not([hidden]))),
+  :where(:root:not([data-fd-look="classic"])) .fd-navbar__trailing:where(:has(> :not([hidden]))),
+  :where(:root:not([data-fd-look="classic"])) :where(.fd-sheet__header) .fd-bar-button { border: 1px solid CanvasText; }
+  :where(:root:not([data-fd-look="classic"])) .fd-navbar::before { background: Canvas; -webkit-mask-image: none; mask-image: none; }
 }

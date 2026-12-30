@@ -526,10 +526,10 @@
       sheetClose(e.target);
     }
   }, true);
-  // 原生关闭（例如 form method=dialog）：补做收尾
+  // 原生关闭（例如 form method=dialog）：补做收尾。这个事件会晚到，期间又被打开的弹层不能动
   doc.addEventListener('close', (e) => {
     const sheet = e.target;
-    if (sheet instanceof HTMLDialogElement && sheet.matches('[data-fd-sheet]') && sheetState.has(sheet) && !sheetState.get(sheet).closing) sheetCleanup(sheet);
+    if (sheet instanceof HTMLDialogElement && !sheet.open && sheet.matches('[data-fd-sheet]') && sheetState.has(sheet) && !sheetState.get(sheet).closing) sheetCleanup(sheet);
   }, true);
   addEventListener('resize', () => {
     for (const sheet of openSheets) {

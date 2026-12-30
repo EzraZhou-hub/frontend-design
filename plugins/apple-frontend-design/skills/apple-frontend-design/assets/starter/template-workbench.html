@@ -1,0 +1,284 @@
+<!doctype html>
+<!--
+  工作台模板：侧栏 + 表格 + 检查器，适合管理后台、数据核对、订单和工单处理这类「在一长串记录里找出要处理的」界面。
+  用法：把 tokens/components/patterns/workbench/ios26.css 和 icons/components/interactions/workbench.js 复制到项目里，复制本文件改名，
+  把示例数据（最下面的 DATA）、列和明细换成真实内容。
+  · 手机：侧栏变抽屉，次要的列收进商户名下面，点一行从底部升起明细。≥960px 侧栏常驻；≥1120px 明细并排在右侧。
+  · 列的取舍：data-fd-hide="md" 先收，"sm" 后收，按表格自己的宽度算；收掉的关键信息写进 .fd-table__sub。
+  · 主操作只有明细里的那一个填充按钮；风险色只给需要留意的行。
+  外观默认是 iOS 26。只有用户点名要经典 iOS 时，才在 <html> 上加 data-fd-look="classic"。
+-->
+<html lang="zh-CN" data-fd-theme="auto" data-fd-density="compact">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>交易核查（请替换）</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="patterns.css">
+  <link rel="stylesheet" href="workbench.css">
+  <link rel="stylesheet" href="ios26.css">
+  <script src="icons.js"></script>
+  <script src="components.js" defer></script>
+  <script src="interactions.js" defer></script>
+  <script src="workbench.js" defer></script>
+  <style>
+    body { margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="fd-workbench" data-fd-workbench>
+
+    <!-- 侧栏：切换视图。链接写进网址，刷新和后退都能回到原来的视图。窄屏由标题旁的按钮打开 -->
+    <aside class="fd-workbench__sidebar" id="sidebar" popover aria-label="视图">
+      <p class="fd-workbench__brand">交易核查</p>
+      <nav aria-label="视图">
+        <a class="fd-sidebar-link" href="#pending"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-tray"/></svg>待核查<span class="fd-sidebar-link__value" data-count="pending"></span></a>
+        <a class="fd-sidebar-link" href="#done"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-checkmark-circle"/></svg>已处理<span class="fd-sidebar-link__value" data-count="done"></span></a>
+        <a class="fd-sidebar-link" href="#all"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-list-bullet"/></svg>全部<span class="fd-sidebar-link__value" data-count="all"></span></a>
+      </nav>
+    </aside>
+
+    <main class="fd-workbench__main">
+      <header class="fd-workbench__bar">
+        <button class="fd-bar-button fd-workbench__toggle" type="button" popovertarget="sidebar" aria-label="切换视图"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-list-bullet"/></svg></button>
+        <h1 class="fd-title2" id="view-title">待核查</h1>
+        <button class="fd-button" type="button" id="export">导出</button>
+      </header>
+
+      <div class="fd-workbench__tools">
+        <form class="fd-search" role="search" data-fd-search onsubmit="return false">
+          <label class="fd-search__field">
+            <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-magnifier"/></svg>
+            <input type="search" placeholder="搜索商户或交易号" aria-label="搜索商户或交易号" autocomplete="off">
+            <button class="fd-search__clear" type="button" aria-label="清除"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-xmark-circle-fill"/></svg></button>
+          </label>
+        </form>
+        <button class="fd-button" type="button" id="risk-button" aria-haspopup="menu" aria-expanded="false" data-fd-menu="menu-risk"><span>全部风险</span><svg class="fd-icon fd-icon--sm" aria-hidden="true"><use href="#fd-i-chevron-up-down"/></svg></button>
+      </div>
+
+      <!-- 表格：外框可以横向滚动，所以能用键盘聚焦 -->
+      <div class="fd-tablebox" role="region" aria-labelledby="view-title" tabindex="0">
+        <table class="fd-table" id="records" data-fd-table>
+          <thead>
+            <tr>
+              <th class="fd-table__check" scope="col"><label class="fd-check"><input type="checkbox"><span class="fd-check__mark"></span><span class="fd-visually-hidden">全选</span></label></th>
+              <th class="fd-table__main" scope="col" data-key="merchant"><button class="fd-table__sort" type="button">商户</button></th>
+              <th scope="col" data-fd-hide="md">交易号</th>
+              <th scope="col" data-key="time" data-fd-hide="sm" aria-sort="descending"><button class="fd-table__sort" type="button">时间</button></th>
+              <th scope="col" data-fd-hide="md">渠道</th>
+              <th scope="col" data-key="risk"><button class="fd-table__sort" type="button">风险</button></th>
+              <th class="fd-table__num" scope="col" data-key="amount"><button class="fd-table__sort" type="button">金额</button></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="fd-empty" id="empty" hidden>
+          <svg class="fd-icon" aria-hidden="true"><use href="#fd-i-magnifier"/></svg>
+          <h3></h3>
+          <p></p>
+          <button class="fd-button" type="button" id="reset">清除筛选</button>
+        </div>
+      </div>
+      <p class="fd-status fd-workbench__foot" id="foot" role="status"></p>
+
+      <!-- 批量操作条：勾选后浮起 -->
+      <div class="fd-selectbar" id="selectbar" role="toolbar" aria-label="批量操作" hidden>
+        <p class="fd-selectbar__count" role="status"></p>
+        <button class="fd-bar-button" type="button" id="bulk-done">标记为已处理</button>
+        <button class="fd-bar-button" type="button" id="bulk-clear" aria-label="取消选择"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-xmark"/></svg></button>
+      </div>
+    </main>
+
+    <!-- 检查器：宽屏并排在右侧。窄屏时里面的 [data-fd-detail] 由脚本搬进下面的弹层 -->
+    <aside class="fd-workbench__inspector" aria-label="交易明细">
+      <div class="fd-inspector" data-fd-detail>
+        <div class="fd-inspector__head">
+          <h2>交易明细</h2>
+          <button class="fd-bar-button fd-inspector__close" type="button" data-fd-inspector-close aria-label="关闭明细"><svg class="fd-icon" aria-hidden="true"><use href="#fd-i-xmark"/></svg></button>
+        </div>
+        <div>
+          <p class="fd-title2 fd-numeric" data-field="amount"></p>
+          <p class="fd-secondary" style="margin:0" data-field="merchant"></p>
+        </div>
+        <dl class="fd-kv">
+          <div><dt>风险</dt><dd data-field="risk"></dd></div>
+          <div><dt>原因</dt><dd data-field="reason"></dd></div>
+          <div><dt>时间</dt><dd data-field="time"></dd></div>
+          <div><dt>渠道</dt><dd data-field="channel"></dd></div>
+          <div><dt>交易号</dt><dd data-field="id"></dd></div>
+        </dl>
+        <div class="fd-inspector__actions">
+          <button class="fd-button fd-button--filled" type="button" id="toggle-done"></button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <dialog class="fd-sheet" id="detail-sheet" data-fd-sheet data-fd-inspector data-detents="medium large" aria-labelledby="sheet-title">
+    <div class="fd-sheet__grabber" aria-hidden="true"></div>
+    <header class="fd-sheet__header">
+      <button class="fd-bar-button" type="button" data-fd-sheet-close>关闭</button>
+      <h2 class="fd-sheet__title" id="sheet-title">交易明细</h2>
+      <span></span>
+    </header>
+    <div class="fd-sheet__body"></div>
+  </dialog>
+
+  <div class="fd-menu" id="menu-risk" popover="manual" aria-label="按风险筛选">
+    <button class="fd-menu__item" role="menuitemradio" aria-checked="true" data-value="" type="button">全部风险</button>
+    <button class="fd-menu__item" role="menuitemradio" aria-checked="false" data-value="high" type="button">高风险</button>
+    <button class="fd-menu__item" role="menuitemradio" aria-checked="false" data-value="medium" type="button">中风险</button>
+    <button class="fd-menu__item" role="menuitemradio" aria-checked="false" data-value="low" type="button">低风险</button>
+  </div>
+
+  <!-- 一行的结构。内容用 textContent 填，接口返回什么都不会被当成 HTML -->
+  <template id="row">
+    <tr>
+      <td class="fd-table__check"><label class="fd-check"><input type="checkbox"><span class="fd-check__mark"></span><span class="fd-visually-hidden"></span></label></td>
+      <td class="fd-table__main"><button class="fd-table__open" type="button" aria-expanded="false"><span data-field="merchant"></span><span class="fd-table__sub" data-field="short"></span></button></td>
+      <td class="fd-table__muted" data-fd-hide="md" data-field="id"></td>
+      <td class="fd-table__muted" data-fd-hide="sm" data-field="time"></td>
+      <td class="fd-table__muted" data-fd-hide="md" data-field="channel"></td>
+      <td data-field="risk"></td>
+      <td class="fd-table__num" data-field="amount"></td>
+    </tr>
+  </template>
+
+  <script>
+    // 替换：示例数据。真实项目从接口取，加载时用同样行数的灰条占位，失败时在表格位置给出原因和重试
+    const DATA = [
+      { id: 'T260330-0918', merchant: '云杉数码专营店', time: '2026-03-30T09:18', channel: '网银', risk: 'high', amount: 28640, reason: '十分钟内第三笔大额付款', done: false },
+      { id: 'T260330-0911', merchant: '海棠旅行社', time: '2026-03-30T09:11', channel: '银行卡', risk: 'medium', amount: 6320.5, reason: '首次在异地付款', done: false },
+      { id: 'T260330-0907', merchant: '小满咖啡', time: '2026-03-30T09:07', channel: '扫码', risk: 'low', amount: 32, reason: '金额与历史习惯一致', done: false },
+      { id: 'T260330-0856', merchant: '北岸汽车租赁有限公司', time: '2026-03-30T08:56', channel: '银行卡', risk: 'high', amount: 15800, reason: '收款账户昨天刚开通', done: false },
+      { id: 'T260330-0849', merchant: '青禾生鲜', time: '2026-03-30T08:49', channel: '扫码', risk: 'low', amount: 186.4, reason: '金额与历史习惯一致', done: false },
+      { id: 'T260330-0842', merchant: '拾光书店', time: '2026-03-30T08:42', channel: '扫码', risk: 'low', amount: 128, reason: '金额与历史习惯一致', done: false },
+      { id: 'T260330-0835', merchant: '远山户外', time: '2026-03-30T08:35', channel: '网银', risk: 'medium', amount: 4299, reason: '收货地址与账单地址不同', done: false },
+      { id: 'T260330-0821', merchant: '安和药房', time: '2026-03-30T08:21', channel: '扫码', risk: 'low', amount: 76.8, reason: '金额与历史习惯一致', done: false },
+      { id: 'T260330-0814', merchant: '极光游戏充值', time: '2026-03-30T08:14', channel: '银行卡', risk: 'medium', amount: 1998, reason: '连续多次小额试付', done: false },
+      { id: 'T260330-0802', merchant: '星河影城', time: '2026-03-30T08:02', channel: '扫码', risk: 'low', amount: 139.8, reason: '金额与历史习惯一致', done: false },
+      { id: 'T260329-2246', merchant: '南洋珠宝', time: '2026-03-29T22:46', channel: '银行卡', risk: 'high', amount: 52000, reason: '深夜大额付款', done: true },
+      { id: 'T260329-2130', merchant: '橙子便利', time: '2026-03-29T21:30', channel: '扫码', risk: 'low', amount: 24.5, reason: '金额与历史习惯一致', done: true },
+    ];
+    const VIEWS = { pending: '待核查', done: '已处理', all: '全部' };
+    const RISK = { high: ['高', 'danger', 3], medium: ['中', 'warning', 2], low: ['低', '', 1] }; // 文字、颜色、排序值
+
+    const $ = (id) => document.getElementById(id);
+    const money = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' });
+    const clock = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    const table = $('records');
+    const byId = new Map(DATA.map((d) => [d.id, d]));
+    const filter = { view: 'pending', query: '', risk: '' };
+    let current = null; // 检查器里正在看的那一条
+
+    function fill(scope, d) {
+      const text = {
+        merchant: d.merchant, id: d.id, channel: d.channel, reason: d.reason,
+        time: clock.format(new Date(d.time)), amount: money.format(d.amount), short: clock.format(new Date(d.time)),
+      };
+      for (const el of scope.querySelectorAll('[data-field]')) {
+        if (el.dataset.field !== 'risk') { el.textContent = text[el.dataset.field]; continue; }
+        const [label, tone] = RISK[d.risk];
+        const state = Object.assign(document.createElement('span'), { className: 'fd-state', textContent: label });
+        if (tone) state.dataset.tone = tone;
+        el.replaceChildren(state);
+      }
+    }
+
+    for (const d of DATA) {
+      const row = $('row').content.firstElementChild.cloneNode(true);
+      row.dataset.id = d.id;
+      fill(row, d);
+      row.querySelector('.fd-visually-hidden').textContent = `选择 ${d.merchant}`;
+      // 排序用原始值，不用显示出来的文字
+      row.querySelector('[data-field="time"]').dataset.value = d.time;
+      row.querySelector('[data-field="risk"]').dataset.value = RISK[d.risk][2];
+      row.querySelector('[data-field="amount"]').dataset.value = d.amount;
+      table.tBodies[0].append(row);
+    }
+
+    // 视图、搜索、风险三个条件合在一处算
+    const inView = (d, view) => view === 'all' || d.done === (view === 'done');
+    function apply() {
+      let shown = 0;
+      for (const row of table.tBodies[0].rows) {
+        const d = byId.get(row.dataset.id);
+        const hit = inView(d, filter.view) && (!filter.risk || d.risk === filter.risk) && `${d.merchant} ${d.id}`.toLowerCase().includes(filter.query);
+        row.hidden = !hit;
+        if (hit) shown += 1;
+      }
+      const total = DATA.filter((d) => inView(d, filter.view)).length;
+      const filtered = !!(filter.query || filter.risk);
+      $('view-title').textContent = VIEWS[filter.view];
+      for (const el of document.querySelectorAll('[data-count]')) el.textContent = DATA.filter((d) => inView(d, el.dataset.count)).length;
+      for (const a of document.querySelectorAll('#sidebar a')) a.toggleAttribute('aria-current', false);
+      document.querySelector(`#sidebar a[href="#${filter.view}"]`).setAttribute('aria-current', 'page');
+      table.hidden = shown === 0;
+      $('empty').hidden = shown > 0;
+      $('empty').querySelector('h3').textContent = filtered ? '没有符合条件的交易' : '都处理完了';
+      $('empty').querySelector('p').textContent = filtered ? '换个关键词，或者清除筛选再看。' : '有新的交易需要核查时会出现在这里。';
+      $('reset').hidden = !filtered;
+      $('foot').textContent = filtered ? `显示 ${shown} 笔，共 ${total} 笔` : `共 ${total} 笔`;
+      window.FD.table.sync(table); // 被筛掉的行自动取消勾选
+    }
+
+    function setDone(list, done) {
+      list.forEach((d) => { d.done = done; });
+      const gone = current && !inView(current, filter.view);
+      apply();
+      if (gone) window.FD.inspector.close(document.querySelector('[data-fd-workbench]'));
+      else if (current) showDetail(current);
+    }
+    function markDone(list) {
+      setDone(list, true);
+      window.FD.banner({ title: `已处理 ${list.length} 笔交易`, text: '点这条通知可以撤销。', icon: 'checkmark-circle-fill', color: 'var(--fd-green)', onClick: () => setDone(list, false) });
+    }
+    function showDetail(d) {
+      current = d;
+      fill(document.querySelector('[data-fd-detail]'), d);
+      $('toggle-done').textContent = d.done ? '退回待核查' : '标记为已处理';
+    }
+
+    function readView() {
+      const view = location.hash.slice(1);
+      filter.view = VIEWS[view] ? view : 'pending';
+      apply();
+    }
+
+    // defer 的脚本在这之后才执行，等它们就绪再接线
+    addEventListener('DOMContentLoaded', () => {
+      addEventListener('hashchange', readView);
+      document.addEventListener('fd:search', (e) => { filter.query = e.detail.query; apply(); });
+      document.addEventListener('fd:menu-select', (e) => {
+        filter.risk = e.detail.value;
+        $('risk-button').firstElementChild.textContent = e.detail.item.textContent;
+        apply();
+      });
+      $('reset').addEventListener('click', () => {
+        document.querySelector('[data-fd-search] input').value = '';
+        filter.query = '';
+        $('menu-risk').querySelector('[data-value=""]').click();
+        document.querySelector('[data-fd-search] input').focus();
+      });
+
+      table.addEventListener('fd:row-open', (e) => showDetail(byId.get(e.detail.id)));
+      document.addEventListener('fd:inspector-close', () => { current = null; });
+      $('toggle-done').addEventListener('click', () => { if (current.done) setDone([current], false); else markDone([current]); });
+
+      table.addEventListener('fd:select', (e) => {
+        const n = e.detail.rows.length;
+        $('selectbar').hidden = n === 0;
+        $('selectbar').querySelector('p').textContent = n ? `已选 ${n} 笔` : '';
+      });
+      const clear = () => { window.FD.table.clear(table); table.querySelector('thead input').focus(); };
+      $('bulk-clear').addEventListener('click', clear);
+      $('bulk-done').addEventListener('click', () => { const list = window.FD.table.selected(table).map((row) => byId.get(row.dataset.id)); clear(); markDone(list); });
+      $('export').addEventListener('click', () => console.log('替换：导出当前列表'));
+      readView();
+    });
+  </script>
+</body>
+</html>

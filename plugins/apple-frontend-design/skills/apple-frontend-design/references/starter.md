@@ -12,8 +12,9 @@
 
 | 模式 | 适合 | 模板 |
 | --- | --- | --- |
-| 页面模式：整页滚动 | 设置、内容、表单、列表、工作台 | [template-page.html](../assets/starter/template-page.html) |
+| 页面模式：整页滚动 | 设置、内容、表单、列表 | [template-page.html](../assets/starter/template-page.html) |
 | 应用模式：全屏、标签栏、页面栈、弹层 | 首页仪表盘、收件箱、控制面板，像 App 一样使用 | [template-app.html](../assets/starter/template-app.html) |
+| 工作台模式：侧栏、表格、检查器各自滚动 | 管理后台、数据核对、订单和工单处理 | [template-workbench.html](../assets/starter/template-workbench.html) |
 
 可运行的完整写法：[app-demo](../assets/app-demo/index.html)（四个标签页）、[组件库](../assets/starter/gallery.html)（每个组件的单独演示和测试台）、[通知设置](../assets/notification-settings/index.html)（页面模式）。
 
@@ -28,6 +29,7 @@
 | [interactions.js](../assets/starter/interactions.js) | 上述组件的全部行为与弹簧动画（[接线说明](interactions.md)） | 同上 |
 | [icons.js](../assets/starter/icons.js) | 110 个自绘线性图标（含实心版），注入 SVG 精灵 | 用到图标时 |
 | [widgets.css](../assets/starter/widgets.css) | 小组件网格与十种小组件、控制中心磁贴、编辑模式（[说明](widgets.md)） | 有小组件或磁贴时 |
+| [workbench.css](../assets/starter/workbench.css) 与 [workbench.js](../assets/starter/workbench.js) | 数据表格（排序、勾选、收列）、工作台骨架、检查器、批量操作条（[用法](interactions.md#表格与检查器)） | 有数据表格或工作台时；脚本排在 interactions.js 之后 |
 | [ios26.css](../assets/starter/ios26.css) | [iOS 26 外观](#ios-26-外观默认)的形状与玻璃：浮动胶囊标签栏、栏上的玻璃按钮、胶囊形的分段控件和搜索框 | 总是，排在上面几个样式之后 |
 | [manifest.webmanifest](../assets/starter/manifest.webmanifest) 与 `app-icons/` | 添加到主屏幕用的清单和占位图标（见[添加到主屏幕](#添加到主屏幕)） | 应用模式 |
 
@@ -37,7 +39,7 @@
 
 - `data-fd-theme="auto"` 跟随系统；`light`、`dark` 明确选择。若新页面需要两种模式，逐一下测正文、辅助信息、表面边界、控件选中和焦点、错误消息及对话框遮罩。深色主题依靠字色、表面和边线建立结构，有图片时另查图标和图片的可读性。
 - `data-fd-tint="indigo | green | orange | pink | graphite"` 换强调色预设。用户要用品牌色时，照[色彩与材质](color-material.md#强调色)的规则写三项变量。
-- `data-fd-density="compact"` 用于桌面工作台和数据表：行高 36px，正文 15px，输入框仍保持 16px。
+- `data-fd-density="compact"` 用于桌面工作台和数据表：行高 36px，正文 15px，输入框仍保持 16px。触屏设备上，工作台和表格会自动回到 44px 的行高。
 - 在项目自己的样式里覆盖变量，重点调整字形与密度，颜色保持默认的 iOS 26 值。确实要改颜色时，同时看画布、表面、强调和焦点的组合；组件里不写死颜色和尺寸。
 - 底座用到已有项目里时，先按[换配色](recolor.md)把项目自己的颜色变量也换过来，免得底座组件和原有页面各是一套颜色。
 
@@ -50,7 +52,7 @@
 <link rel="stylesheet" href="tokens.css">      <!-- 配色、圆角 -->
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="patterns.css">
-<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="widgets.css">     <!-- 有小组件时；有表格时再加 workbench.css -->
 <link rel="stylesheet" href="ios26.css">       <!-- 形状与玻璃；项目自己的样式排在它后面 -->
 ```
 

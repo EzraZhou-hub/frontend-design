@@ -321,6 +321,7 @@ button.fd-row--link {
 
 /* 彩色图标底：只用于分类入口；白色线性图标 */
 .fd-tile {
+  --fd-icon-cut: var(--fd-tile-bg); /* 填充图标的镂空露出方块自己的颜色 */
   flex: none;
   display: inline-grid;
   place-items: center;

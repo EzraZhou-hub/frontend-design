@@ -19,7 +19,7 @@
  */
 (() => {
   const LIMITS = {
-    fontSizes: 5,
+    fontSizes: 4,
     fontWeights: 3,
     fontFamilies: 2,
     radii: 5,

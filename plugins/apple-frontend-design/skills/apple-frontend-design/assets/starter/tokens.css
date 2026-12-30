@@ -157,14 +157,14 @@
   --fd-z-bar: 10;
   --fd-z-tabbar: 20;
   --fd-z-island: 60;
-  --fd-dur-push: 520ms;                     /* 页面推入与弹层：配合 --fd-ease-push */
+  --fd-dur-push: 520ms;                     /* 页面推入：配合 --fd-ease-push；底部弹层用弹簧，在 interactions.js 里 */
   --fd-ease-push: cubic-bezier(.32, .72, 0, 1);
 
   /* ---------- 动效 ---------- */
   --fd-dur-1: 100ms;            /* 按压、悬停 */
   --fd-dur-2: 200ms;            /* 状态切换、淡入淡出 */
   --fd-dur-3: 300ms;            /* 区域展开收起、小面板 */
-  --fd-dur-4: 450ms;            /* 弹层、页面级进出 */
+  --fd-dur-4: 450ms;            /* 侧边面板、侧栏抽屉：配合 --fd-ease-sheet */
   --fd-ease-out: cubic-bezier(.23, 1, .32, 1);
   --fd-ease-in-out: cubic-bezier(.77, 0, .175, 1);
   --fd-ease-sheet: cubic-bezier(.32, .72, 0, 1);

@@ -1,0 +1,369 @@
+/*
+ * 表格与工作台 · 依赖 tokens.css、components.css、patterns.css，行为由 workbench.js 驱动
+ * 引入顺序：tokens → components → patterns → workbench → ios26。
+ * 桌面工作台在 <html> 上加 data-fd-density="compact"：行高 36px，正文 15px；触屏上自动回到 44px。
+ * 顺序：表格 → 单元格里的小件 → 键值列表 → 工作台骨架（侧栏、主区、检查器）→ 批量操作条 → 偏好兜底
+ */
+
+/* ---------- 表格：一块表面，表头吸顶，发丝线从文字起点开始 ---------- */
+/* 外框负责滚动和圆角。列的取舍看外框自己的宽度，不看屏幕：检查器打开后表格变窄，也会跟着收列 */
+.fd-tablebox {
+  container: fd-table / inline-size;
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--fd-radius-group);
+  background: var(--fd-surface);
+}
+.fd-tablebox:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
+
+.fd-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.fd-table :is(th, td) {
+  position: relative;
+  box-sizing: border-box;
+  block-size: var(--fd-row-min);
+  padding: var(--fd-row-pad-y) var(--fd-space-3);
+  text-align: start;
+  white-space: nowrap;
+}
+.fd-table :is(th, td):first-child { padding-inline-start: var(--fd-row-pad-x); }
+.fd-table :is(th, td):last-child { padding-inline-end: var(--fd-row-pad-x); }
+
+/* 表头要盖住滚上来的行，所以是实色；层级高于行里的复选框 */
+.fd-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--fd-surface);
+  color: var(--fd-text-2);
+  font-size: var(--fd-size-footnote);
+  font-weight: 400;
+}
+.fd-table thead th::after,
+.fd-table tbody tr + tr > *::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--fd-hairline);
+  background: var(--fd-separator);
+  pointer-events: none;
+}
+.fd-table thead th::after { inset-block-end: 0; }
+.fd-table tbody tr + tr > *::before { inset-block-start: 0; }
+.fd-table thead th:first-child::after,
+.fd-table tbody tr + tr > :first-child::before { inset-inline-start: var(--fd-row-pad-x); }
+
+/* 列：主列可以换行，其余不换行；数字列右对齐 */
+.fd-table .fd-table__main { inline-size: 40%; min-inline-size: 9rem; white-space: normal; overflow-wrap: anywhere; }
+.fd-table .fd-table__num { text-align: end; }
+.fd-table .fd-table__check { inline-size: 1px; padding-inline-end: 0; }
+.fd-table__muted { color: var(--fd-text-2); }
+
+/* 窄了先收次要的列；收掉的关键信息写进主列的 .fd-table__sub，完整内容在检查器里 */
+.fd-table__sub { display: none; color: var(--fd-text-2); font-size: var(--fd-size-footnote); }
+@container fd-table (max-width: 44rem) {
+  .fd-table [data-fd-hide="md"] { display: none; }
+}
+@container fd-table (max-width: 32rem) {
+  .fd-table [data-fd-hide="sm"] { display: none; }
+  .fd-table :is(th, td):not(:first-child, :last-child) { padding-inline: var(--fd-space-2); }
+  .fd-table .fd-table__main { min-inline-size: 6rem; }
+  .fd-table__sub { display: block; }
+}
+@container fd-table (max-width: 20rem) {
+  .fd-table :is(th, td):not(:first-child, :last-child) { padding-inline: var(--fd-space-1); }
+}
+
+/* 行：悬停变浅灰；勾选的和正在查看的用强调浅底，里面的次要灰字换成正文色才够清楚 */
+.fd-table tbody tr { transition: background-color var(--fd-dur-2) var(--fd-ease-out); }
+.fd-table tbody tr:has(.fd-table__open) { cursor: pointer; }
+@media (hover: hover) {
+  .fd-table tbody tr:hover { background: var(--fd-hover); }
+}
+.fd-table tbody tr:has(.fd-table__open):active { background: var(--fd-pressed); transition-duration: 0s; }
+.fd-table tbody tr:is([aria-current="true"], :has(.fd-table__check input:checked)) { background: var(--fd-tint-soft); }
+.fd-table tbody tr:is([aria-current="true"], :has(.fd-table__check input:checked)) :is(.fd-table__muted, .fd-table__sub) { color: var(--fd-text); }
+.fd-table tbody tr:has(.fd-table__open:focus-visible) { outline: 2px solid var(--fd-focus); outline-offset: -2px; }
+
+/* 表头排序按钮、主列的打开按钮：都撑满单元格高度 */
+.fd-table__sort,
+.fd-table__open {
+  min-block-size: var(--fd-row-min);
+  margin-block: calc(-1 * var(--fd-row-pad-y));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fd-table__open { inline-size: 100%; padding-block: var(--fd-row-pad-y); } /* 两行文字时上下仍有留白 */
+.fd-table__open:focus { outline: none; }
+
+.fd-table__sort { display: inline-flex; align-items: center; gap: .25rem; min-inline-size: 2.75rem; }
+.fd-table__num .fd-table__sort { flex-direction: row-reverse; } /* 箭头放在前面，列名仍和数字右对齐 */
+.fd-table__sort::after {
+  content: "";
+  inline-size: .625rem;
+  block-size: .625rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 6.5 5 3.5l3 3' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 6.5 5 3.5l3 3' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  transition: rotate var(--fd-dur-2) var(--fd-ease-out), opacity var(--fd-dur-2) var(--fd-ease-out);
+}
+@media (hover: hover) {
+  .fd-table__sort:hover { color: var(--fd-text); }
+  .fd-table__sort:hover::after { opacity: .4; }
+}
+.fd-table th[aria-sort="ascending"],
+.fd-table th[aria-sort="descending"] { color: var(--fd-text); font-weight: 600; }
+.fd-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .fd-table__sort::after { opacity: 1; }
+.fd-table th[aria-sort="descending"] .fd-table__sort::after { rotate: 180deg; }
+.fd-table__sort:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: -4px; border-radius: var(--fd-radius-control); }
+
+/* 勾选列：沿用圆形复选框，点击区和行一样高，相邻两行不重叠；全选有「部分选中」 */
+.fd-table .fd-check { display: grid; block-size: var(--fd-row-min); margin-block: calc(-1 * var(--fd-row-pad-y)); }
+[data-fd-density="compact"] .fd-table .fd-check__mark { inline-size: 1.25rem; block-size: 1.25rem; }
+.fd-check input:indeterminate + .fd-check__mark { border-color: var(--fd-tint); background: var(--fd-tint); }
+.fd-check input:indeterminate + .fd-check__mark::after {
+  block-size: .125rem;
+  border-radius: 1px;
+  -webkit-mask: none;
+  mask: none;
+  scale: 1;
+}
+
+/* ---------- 单元格里的小件 ---------- */
+/* 状态：色点加文字。正常的行不上色，危险和警告才把文字也染色 */
+.fd-state { display: inline-flex; align-items: center; gap: .375rem; white-space: nowrap; }
+.fd-state::before {
+  content: "";
+  flex: none;
+  inline-size: .5rem;
+  block-size: .5rem;
+  border-radius: 50%;
+  background: var(--fd-control-border);
+}
+.fd-state[data-tone="success"]::before { background: var(--fd-success-text); }
+.fd-state[data-tone="warning"] { color: var(--fd-warning-text); }
+.fd-state[data-tone="danger"] { color: var(--fd-danger-text); }
+.fd-state[data-tone="warning"]::before { background: currentColor; }
+.fd-state[data-tone="danger"]::before { background: var(--fd-danger); }
+
+/* ---------- 键值列表：检查器里的明细 ---------- */
+.fd-kv { margin: 0; }
+.fd-kv > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--fd-space-4);
+  padding-block: var(--fd-space-2);
+}
+.fd-kv > div + div { border-block-start: var(--fd-hairline) solid var(--fd-separator); }
+.fd-kv dt { flex: none; color: var(--fd-text-2); }
+.fd-kv dd { min-inline-size: 0; margin: 0; text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+/* ---------- 工作台骨架 ----------
+ * 窄屏：整页滚动，侧栏是从左侧滑出的抽屉（popover），明细用底部弹层。
+ * ≥960px：侧栏常驻，表格自己滚动。≥1120px：检查器并排在右侧。这两个宽度和 workbench.js 里的一致。 */
+.fd-workbench {
+  box-sizing: border-box;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+}
+.fd-workbench__main {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-3);
+  min-inline-size: 0;
+  padding:
+    max(var(--fd-space-3), env(safe-area-inset-top))
+    max(var(--fd-margin), env(safe-area-inset-right))
+    max(var(--fd-space-6), env(safe-area-inset-bottom))
+    max(var(--fd-margin), env(safe-area-inset-left));
+}
+.fd-workbench__bar { display: flex; align-items: center; gap: var(--fd-space-2); min-block-size: 2.75rem; }
+.fd-workbench__toggle { margin-inline-start: -.625rem; } /* 图标对齐页边距，点击区仍是 44px */
+.fd-workbench__bar > :is(h1, .fd-title2) { flex: 1 1 auto; min-inline-size: 0; }
+.fd-workbench__tools { display: flex; align-items: center; gap: var(--fd-space-2); }
+.fd-workbench__tools > .fd-search { flex: 1 1 0; min-inline-size: 0; max-inline-size: 22rem; }
+.fd-workbench__tools input { min-inline-size: 0; }
+.fd-workbench__tools > .fd-button { flex: none; }
+/* 工具栏压在页面底色上，控件用白底胶囊：灰底上的蓝字对比度只有 4.1:1 */
+:is(.fd-workbench__bar, .fd-workbench__tools) > .fd-button:not([class*="fd-button--"]) { --fd-btn-bg: var(--fd-surface); }
+.fd-workbench__tools .fd-search__field { background: var(--fd-surface); }
+.fd-workbench .fd-search__field { min-block-size: var(--fd-control-h); }
+.fd-workbench__foot { padding-inline: var(--fd-row-pad-x); }
+
+.fd-workbench__sidebar,
+.fd-workbench__inspector { box-sizing: border-box; border: 0; background: var(--fd-surface); color: var(--fd-text); }
+.fd-workbench__sidebar .fd-section__header { padding-inline: var(--fd-space-3); }
+.fd-workbench__brand { margin: 0 0 var(--fd-space-4); padding-inline: var(--fd-space-3); font-weight: 600; }
+.fd-workbench__sidebar nav { display: grid; gap: .125rem; }
+.fd-workbench__sidebar nav + nav { margin-block-start: var(--fd-space-5); }
+.fd-workbench__sidebar .fd-sidebar-link { padding-inline: var(--fd-space-3); }
+.fd-workbench__sidebar .fd-sidebar-link > .fd-icon { inline-size: 1.25rem; block-size: 1.25rem; color: var(--fd-tint-text); }
+.fd-sidebar-link__value { margin-inline-start: auto; font-variant-numeric: tabular-nums; font-weight: 400; }
+.fd-sidebar-link:not([aria-current]) .fd-sidebar-link__value { color: var(--fd-text-2); }
+.fd-workbench__inspector { display: none; }
+
+/* 抽屉 */
+.fd-workbench__sidebar[popover] {
+  display: none;
+  position: fixed;
+  inset: 0 auto 0 0;
+  inline-size: min(18rem, calc(100vw - 3.5rem));
+  block-size: auto;
+  max-block-size: none;
+  margin: .5rem;
+  padding: var(--fd-space-4) var(--fd-space-3);
+  overflow: auto;
+  border-radius: var(--fd-radius-large);
+  background: var(--fd-elevated);
+  box-shadow: var(--fd-shadow-3);
+  translate: calc(-100% - 1rem) 0;
+  transition: translate var(--fd-dur-4) var(--fd-ease-sheet);
+  transition:
+    translate var(--fd-dur-4) var(--fd-ease-sheet),
+    overlay var(--fd-dur-4) allow-discrete,
+    display var(--fd-dur-4) allow-discrete;
+}
+.fd-workbench__sidebar[popover]:popover-open { display: block; translate: 0 0; }
+@starting-style {
+  .fd-workbench__sidebar[popover]:popover-open { translate: calc(-100% - 1rem) 0; }
+}
+@media (max-width: 59.99rem) {
+  .fd-workbench__sidebar[popover]:dir(rtl) { inset: 0 0 0 auto; }
+  .fd-workbench__sidebar[popover]:dir(rtl):not(:popover-open) { translate: calc(100% + 1rem) 0; }
+  @starting-style {
+    .fd-workbench__sidebar[popover]:dir(rtl):popover-open { translate: calc(100% + 1rem) 0; }
+  }
+}
+.fd-workbench__sidebar::backdrop { background: var(--fd-scrim, rgb(0 0 0 / 32%)); }
+
+@media (min-width: 60rem) {
+  .fd-workbench {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    block-size: 100vh;
+    block-size: 100dvh;
+    overflow: hidden;
+  }
+  .fd-workbench__toggle { display: none; }
+  .fd-workbench__main { min-block-size: 0; padding-inline: var(--fd-space-5); }
+  .fd-workbench__main > .fd-tablebox { flex: 0 1 auto; min-block-size: 0; }
+
+  .fd-workbench__sidebar[popover] {
+    display: block;
+    position: static;
+    inline-size: auto;
+    margin-block: .625rem;
+    margin-inline: .625rem 0;
+    padding: var(--fd-space-4) var(--fd-space-3);
+    border-radius: var(--fd-radius-group);
+    background: var(--fd-surface);
+    box-shadow: none;
+    translate: none;
+    transition: none;
+  }
+}
+
+@media (min-width: 70rem) {
+  .fd-workbench[data-inspector] { grid-template-columns: 15rem minmax(0, 1fr) 20rem; }
+  .fd-workbench[data-inspector] .fd-workbench__main { padding-inline-end: var(--fd-space-3); }
+  .fd-workbench[data-inspector] .fd-workbench__inspector {
+    display: block;
+    overflow: auto;
+    margin-block: .625rem;
+    margin-inline: 0 .625rem;
+    padding: var(--fd-space-4);
+    border-radius: var(--fd-radius-group);
+    animation: fd-inspector-in var(--fd-dur-4) var(--fd-ease-sheet);
+  }
+}
+@keyframes fd-inspector-in { from { opacity: 0; translate: 1.5rem 0; } }
+@keyframes fd-inspector-in-rtl { from { opacity: 0; translate: -1.5rem 0; } }
+.fd-workbench__inspector:dir(rtl) { animation-name: fd-inspector-in-rtl; }
+
+/* 检查器的内容：并排时在 .fd-workbench__inspector 里，窄屏时由脚本搬进底部弹层 */
+.fd-inspector { display: grid; gap: var(--fd-space-4); }
+.fd-inspector__head { display: flex; align-items: center; gap: var(--fd-space-2); }
+.fd-inspector__head > :first-child { flex: 1 1 auto; min-inline-size: 0; }
+.fd-inspector h2 { margin: 0; font-size: var(--fd-size-body); font-weight: 600; line-height: 1.4; }
+.fd-inspector__close { margin-block: -.5rem; margin-inline-end: -.5rem; }
+.fd-inspector__actions { display: grid; gap: var(--fd-space-2); }
+.fd-sheet .fd-inspector__head { display: none; } /* 弹层自己有标题栏和关闭按钮 */
+
+/* ---------- 批量操作条：勾选后从底部浮起的玻璃胶囊，不挤动表格 ---------- */
+.fd-selectbar {
+  position: fixed;
+  z-index: var(--fd-z-tabbar);
+  inset-inline: 0;
+  inset-block-end: max(1.3125rem, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 2 * var(--fd-margin));
+  min-block-size: 3.25rem;
+  margin-inline: auto;
+  padding: .25rem;
+  border-radius: var(--fd-radius-pill);
+  /* 叠两层玻璃色，表格的字从下面经过时仍读得清 */
+  background: linear-gradient(var(--fd-glass-bg) 0 0) var(--fd-glass-bg);
+  -webkit-backdrop-filter: var(--fd-glass-filter);
+  backdrop-filter: var(--fd-glass-filter);
+  box-shadow: var(--fd-glass-edge), var(--fd-shadow-2);
+  transition: opacity var(--fd-dur-2) var(--fd-ease-out), translate var(--fd-dur-spring) var(--fd-spring);
+}
+@starting-style {
+  .fd-selectbar { opacity: 0; translate: 0 1.5rem; }
+}
+.fd-selectbar__count { margin: 0; padding-inline: var(--fd-space-4) var(--fd-space-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fd-selectbar .fd-bar-button { color: var(--fd-text); }
+.fd-selectbar .fd-bar-button:not(:has(> .fd-icon)) { padding-inline: var(--fd-space-3); color: var(--fd-tint-text); }
+/* 主区底部让出操作条的位置，最后几行不会被挡住 */
+.fd-workbench__main:has(> .fd-selectbar:not([hidden])) { padding-block-end: 5.5rem; }
+@media (min-width: 60rem) {
+  .fd-selectbar { position: absolute; }
+}
+
+/* ---------- 触屏：紧凑密度也回到 44px 的可点高度 ---------- */
+@media (pointer: coarse) {
+  [data-fd-density="compact"] :is(.fd-workbench, .fd-tablebox) {
+    --fd-row-min: 2.75rem;
+    --fd-control-h: 2.75rem;
+  }
+  .fd-workbench .fd-sidebar-link { min-block-size: 2.75rem; }
+}
+
+/* ---------- 偏好兜底 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fd-workbench__sidebar[popover],
+  .fd-selectbar,
+  .fd-table__sort::after { transition: none; }
+  .fd-workbench[data-inspector] .fd-workbench__inspector { animation: none; }
+}
+@media (prefers-contrast: more) {
+  .fd-tablebox,
+  .fd-workbench__sidebar,
+  .fd-workbench__inspector,
+  .fd-selectbar { outline: 1px solid var(--fd-control-border); outline-offset: -1px; }
+}
+@media (forced-colors: active) {
+  .fd-tablebox,
+  .fd-workbench__sidebar,
+  .fd-workbench__inspector,
+  .fd-selectbar { border: 1px solid CanvasText; }
+  .fd-table tbody tr[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .fd-table tbody tr + tr > *::before,
+  .fd-table thead th::after { background: CanvasText; }
+}

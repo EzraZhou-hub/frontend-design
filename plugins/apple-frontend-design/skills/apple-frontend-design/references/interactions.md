@@ -22,6 +22,8 @@
 <script src="interactions.js" defer></script>  <!-- 本页全部行为 -->
 ```
 
+表格和工作台另有一对 `workbench.css`、`workbench.js`，见[表格与检查器](#表格与检查器)。
+
 行为靠 `data-fd-*` 属性和事件委托接线，**动态插入的内容不用重新初始化**。只有需要读取尺寸、建立观察或同步初始状态的组件（滚轮、滑块、圆环、标签栏、条件展开区）在新增内容之后调用 `FD.init(容器)`，传入的元素本身也会处理。全部脚本是普通 script，双击打开 html 也能用，不依赖构建。React / Vue 项目的写法见[框架接入](frameworks.md)。
 
 ## 速查
@@ -39,6 +41,7 @@
 | 选时间、数字 | 滚轮 | `.fd-wheel` | `change`、`.value` | ↑/↓/PageUp/PageDown |
 | 调连续值 | 滑块 | `.fd-slider`、`.fd-vslider` | `input`、`change` | 方向键、Home/End |
 | 过滤列表 | 搜索栏 | `data-fd-search` | `fd:search` | Esc 清空，再按取消 |
+| 排序、勾选、看明细 | 数据表格 | `data-fd-table` | `fd:sort`、`fd:select`、`fd:row-open`、`FD.table` | ↑/↓/Home/End 换行，Enter 打开，Esc 关闭明细 |
 | 调整数量 | 步进器 | `data-fd-stepper` | `fd:step` | Tab 到按钮，Enter |
 | 排序、增删小组件 | 编辑模式 | `data-fd-reorder` | `fd:reorder`、`fd:remove` | 方向键调序（小组件带 `tabindex="0"`） |
 | 返回键一次退一层 | 浏览器历史 | 自动 | `FD.history.sync/skip` | — |
@@ -112,7 +115,7 @@
 
 - `data-root` 标记根页面（默认第一个）。`data-fd-push="目标 id"` 推入，`data-fd-pop` 返回；也可以用 `FD.stack(栈元素).push(id)`、`.pop()`、`.popToRoot()`。
 - 每个 `.fd-screen` 自己是滚动容器，导航栏用 `position: sticky` 贴在里面；所以应用模式下 `html, body` 要设 `overflow: hidden`。
-- 推入时新页面从右滑入，旧页面后退 30% 并压暗，用 `cubic-bezier(.32,.72,0,1)` 约 500ms；返回是反向。返回按钮上的文字自动取上一页的 `data-title`（写在 `.fd-navbar__back-label` 里）。
+- 推入时新页面从右滑入，旧页面后退 30% 并压暗，用 `cubic-bezier(.32,.72,0,1)` 约 520ms；返回是反向。返回按钮上的文字自动取上一页的 `data-title`（写在 `.fd-navbar__back-label` 里）。
 - **左缘滑动返回**：从屏幕左边缘 24px 内向右拖，页面跟手；松手按位置（>40%）和速度（>0.5px/ms）决定完成还是回弹。系统或浏览器自带的边缘返回会抢先，效果见下面的「返回键与浏览器历史」。
 - 焦点：推入后焦点移到新页面的标题，返回后回到触发它的元素；非当前页面带 `inert`。
 - `data-hide-tabbar` 声明的页面出现时，标签栏会滑出；`html[data-fd-tabbar]` 是 `hidden` 或 `shown`。
@@ -152,12 +155,41 @@
 - 搜索栏：`<form class="fd-search" data-fd-search data-fd-filter="#列表" data-fd-empty="#空状态">`，列表项用 `data-search` 提供搜索文本。聚焦时「取消」从右侧滑入；Esc 先清空再退出。过滤之外的逻辑监听 `fd:search`。
 - 步进器：`<div class="fd-stepper" data-fd-stepper="输出元素 id" data-min data-max data-step data-value>`，两个按钮依次是减和加，到边界会禁用。
 
+## 表格与检查器
+
+需要 `workbench.css` 和 `workbench.js`，完整写法见[工作台模板](../assets/starter/template-workbench.html)。
+
+```html
+<div class="fd-tablebox" role="region" aria-label="交易" tabindex="0">
+  <table class="fd-table" data-fd-table>
+    <thead><tr>
+      <th class="fd-table__main" scope="col" data-key="merchant"><button class="fd-table__sort" type="button">商户</button></th>
+      <th scope="col" data-fd-hide="sm">时间</th>
+      <th class="fd-table__num" scope="col" data-key="amount"><button class="fd-table__sort" type="button">金额</button></th>
+    </tr></thead>
+    <tbody>
+      <tr data-id="T1">
+        <td class="fd-table__main"><button class="fd-table__open" type="button" aria-expanded="false">云杉数码<span class="fd-table__sub">3/30 09:18</span></button></td>
+        <td class="fd-table__muted" data-fd-hide="sm">3/30 09:18</td>
+        <td class="fd-table__num" data-value="28640">¥28,640.00</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+- 收列：`data-fd-hide="md"` 在表格窄于 44rem 时收起，`"sm"` 在窄于 32rem 时收起，表头和单元格都要写。看的是表格自己的宽度，所以打开检查器也会收列。收掉的关键信息写进主列的 `.fd-table__sub`，它只在最窄时出现。
+- 排序：默认直接排页面上的行，单元格用 `data-value` 提供原始值，空值总在最后。数据分页或由服务器排序时，在 `fd:sort`（`detail.key`、`detail.direction`）里 `preventDefault()`，自己取数据并更新 `aria-sort`。
+- 勾选：加一列 `.fd-table__check`，里面放 `.fd-check`，表头那个就是全选。每次变化发 `fd:select`，`detail.rows` 是勾选的行。自己筛选或增删行之后调用 `FD.table.sync(表格)`，隐藏的行会取消勾选。
+- 检查器：表格放在 `[data-fd-workbench]` 里，点行先发 `fd:row-open`（`detail.id` 是行的 `data-id`），在这里填明细。明细只写一份 `[data-fd-detail]`：≥1120px 并排在右侧，更窄时脚本把它搬进 `dialog[data-fd-inspector]`。一个页面放一个工作台。
+- 处理完一条、它不再属于当前列表时，先更新行，再调用 `FD.inspector.close(工作台)`，焦点会落到第一条可见的行。
+
 ## 弹簧参数
 
 | 用途 | response（秒） | damping | 变量 |
 | --- | --- | --- | --- |
 | 按压回弹、开关滑块、分段选中块 | ≈0.36 | 0.82 | `--fd-spring`，约 480ms |
-| 弹层升起 | 0.5 | 1（不回弹） | 页面推入用等价的贝塞尔曲线 `--fd-ease-push`，500ms |
+| 弹层升起 | 0.5 | 1（不回弹） | 页面推入用等价的贝塞尔曲线 `--fd-ease-push`，520ms |
 | 弹层停靠与回弹 | 0.42 | 0.88 | — |
 | 菜单弹出 | 0.36 | 0.78 | — |
 | 标签栏的透镜 | 0.42；拖动时 0.18 | 0.8；拖动时 1 | — |

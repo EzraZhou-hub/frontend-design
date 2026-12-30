@@ -11,6 +11,7 @@
 import './icons.js';
 import './components.js';
 import './interactions.js';
+import './workbench.js';   // 用到表格或工作台时
 ```
 
 ```js
@@ -19,6 +20,7 @@ import './fd/tokens.css';
 import './fd/components.css';
 import './fd/patterns.css';
 import './fd/widgets.css';
+import './fd/workbench.css'; // 用到表格或工作台时
 import './fd/ios26.css';   // 默认的 iOS 26 外观，排在最后
 import './fd';
 ```
@@ -64,6 +66,7 @@ const vFd = { mounted: (el) => window.FD?.init(el), updated: (el) => window.FD?.
 | 弹层 | `fd:sheet-close`，`detail.value` | `data-fd-sheet-open`，或 `FD.sheet.open(id)` |
 | 菜单 | `fd:menu-select`，`detail.value`（长按菜单的对象在 `detail.host`） | `aria-checked` 按状态渲染 |
 | 搜索栏 | `fd:search`，`detail.query`（已去空格、转小写） | 见下方 |
+| 表格、检查器 | `fd:sort`、`fd:select`、`fd:row-open` | 见[表格和检查器](#表格和检查器) |
 
 竖向滑块和滚轮用元素的 `value` 属性设值，在 `FD.init` 之前赋值也不会丢：
 
@@ -136,6 +139,22 @@ function onReorder(e) {
 
 列表项的 `key` 用数据 id，并写上 `data-id` 供事件里读取。删除请求失败、要把那一项放回来时换一个 `key`：收起动画还停在旧节点上。
 
+## 表格和检查器
+
+排序必须接管，否则组件会直接移动行。勾选框写成不受控的（不传 `checked`），选了哪些从 `fd:select` 里读。
+
+```jsx
+useFdEvent(table, 'fd:sort', (e) => { e.preventDefault(); setSort(e.detail); }); // 按 key、direction 排状态里的数据
+useFdEvent(table, 'fd:select', (e) => setSelected(e.detail.rows.map((r) => r.dataset.id)));
+useFdEvent(table, 'fd:row-open', (e) => setOpenId(e.detail.id));
+useEffect(() => { window.FD.table.sync(table.current); }, [rows]); // 行变了，重新核对勾选
+// <th data-key="amount" aria-sort={sort?.key === 'amount' ? sort.direction : undefined}>
+```
+
+- `[data-fd-detail]` 会在右侧和弹层之间搬动，这个元素要一直渲染，只按状态换里面的内容；`.fd-sheet__body` 留空，不要往里渲染东西。
+- 行的 `aria-current`、按钮的 `aria-expanded`、工作台的 `data-inspector` 由组件维护，不要绑定状态。
+- 删掉正在看的那一行时先让数据生效，再关检查器，焦点才有地方落：`flushSync(() => setRows(…)); FD.inspector.close(工作台元素)`。
+
 ## 别和组件抢 DOM
 
 - 组件自己维护的东西不要绑定状态：标签的 `aria-selected`、面板的 `is-active` 和 `inert`、竖向滑块的 `aria-valuenow` 和 `--p`、对话框的 `open`。初始值写成固定的。
@@ -146,4 +165,4 @@ function onReorder(e) {
 
 ## 实测范围
 
-接线写法用 React 19（含 StrictMode）和 Vue 3.5、经 esbuild 打包，在 Chromium 内核浏览器里跑过。Vite、Next、Nuxt 的工程配置，与路由库同时使用，以及 Safari 都没有实测。
+接线写法用 React 19（含 StrictMode）和 Vue 3.5、经 esbuild 打包，在 Chromium 内核浏览器里跑过；表格和检查器只在 React 18（StrictMode）里跑过，Vue 里没有。Vite、Next、Nuxt 的工程配置，与路由库同时使用，以及 Safari 都没有实测。

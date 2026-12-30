@@ -73,7 +73,7 @@
 
 /* 宽屏（或加 .fd-tabbar--floating）：变成浮在内容上的玻璃胶囊，选中块用弹簧滑动 */
 @media (min-width: 48rem) {
-  .fd-tabbar:not(.fd-tabbar--bar) {
+  .fd-tabbar:where(:not(.fd-tabbar--bar)) {
     inset-inline: 0;
     inset-block-end: max(1rem, env(safe-area-inset-bottom));
     inline-size: min(calc(100% - 2rem), 25rem);
@@ -85,7 +85,7 @@
     backdrop-filter: var(--fd-glass-filter);
     box-shadow: var(--fd-glass-edge), var(--fd-shadow-2);
   }
-  .fd-tabbar:not(.fd-tabbar--bar)::before {
+  .fd-tabbar:where(:not(.fd-tabbar--bar))::before {
     content: "";
     position: absolute;
     inset-block: .25rem;
@@ -442,6 +442,7 @@
 
 /* ---------- 头像与应用图标 ---------- */
 .fd-appicon {
+  --fd-icon-cut: var(--bg, var(--fd-tint)); /* 填充图标的镂空露出图标底色 */
   --s: 2.375rem;
   flex: none;
   display: inline-grid;
